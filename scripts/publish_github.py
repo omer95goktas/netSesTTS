@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""
+GitHub & NVDA Add-on Store automated publishing helper for Net Ses TTS.
+
+Usage (ONLY run AFTER Sestek's written NVDA permission PDF has replaced SESTEK_PERMISSION.pdf
+and you are ready to go public):
+
+  $env:GITHUB_TOKEN = "<your-public_repo-token>"
+  python scripts/publish_github.py --create-repo --upload-voices --release-addon --submit-store
+
+You can also run individual stages selectively!
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DIST_DIR = ROOT / "dist"
+VOICES_DIR = DIST_DIR / "voices"
+STORE_DIR = ROOT / "store"
+
+OWNER = "omer95goktas"
+REPO = "netSesTTS"
+VOICES_TAG = "voices-v1"
+ADDON_TAG = "v1.0.0"
+ADDON_FILE = "netSesTTS-1.0.0.nvda-addon"
+
+
+def api_request(method: str, url: str, token: str, data=None, content_type="application/json"):
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": "NetSesTTS-Publisher/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    body = None
+    if data is not None:
+        if content_type == "application/json":
+            body = json.dumps(data).encode("utf-8")
+        else:
+            body = data
+        headers["Content-Type"] = content_type
+    req = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            raw = resp.read()
+            return resp.status, (json.loads(raw.decode("utf-8")) if raw else {})
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"GitHub API {method} {url} failed ({e.code}): {err_body}") from e
+
+
+def ensure_repo(token: str) -> None:
+    try:
+        api_request("GET", f"https://api.github.com/repos/{OWNER}/{REPO}", token)
+        print(f"Repository {OWNER}/{REPO} already exists.")
+    except RuntimeError:
+        api_request(
+            "POST",
+            "https://api.github.com/user/repos",
+            token,
+            data={
+                "name": REPO,
+                "description": "Net Ses TTS - Turkish speech synthesizer add-on for NVDA (classic Sestek voices via native x86/x64 NetOkur engine).",
+                "private": False,
+                "has_issues": True,
+            },
+        )
+        print(f"Created public repository https://github.com/{OWNER}/{REPO}")
+
+
+def ensure_release(token: str, tag: str, name: str, body: str) -> dict:
+    try:
+        _, rel = api_request("GET", f"https://api.github.com/repos/{OWNER}/{REPO}/releases/tags/{tag}", token)
+        print(f"Found existing release {tag}.")
+        return rel
+    except RuntimeError:
+        _, rel = api_request(
+            "POST",
+            f"https://api.github.com/repos/{OWNER}/{REPO}/releases",
+            token,
+            data={"tag_name": tag, "name": name, "body": body, "draft": False, "prerelease": False},
+        )
+        print(f"Created release {tag}.")
+        return rel
+
+
+def upload_asset(token: str, rel: dict, file_path: pathlib.Path, content_type: str = "application/octet-stream") -> None:
+    # Delete existing asset with same name if present
+    for asset in rel.get("assets", []):
+        if asset["name"] == file_path.name:
+            api_request("DELETE", asset["url"], token)
+            print(f"Removed old asset {file_path.name}")
+            break
+
+    upload_base = rel["upload_url"].split("{", 1)[0]
+    url = f"{upload_base}?name={urllib.parse.quote(file_path.name)}"
+    size = file_path.stat().st_size
+    print(f"Uploading {file_path.name} ({size / (1024 * 1024):.1f} MB)...", flush=True)
+    # Use curl.exe (built into Windows 10/11) for reliable large streaming uploads up to 2 GB!
+    cmd = [
+        "curl.exe",
+        "-fS",
+        "-X",
+        "POST",
+        "-H",
+        f"Authorization: Bearer {token}",
+        "-H",
+        f"Content-Type: {content_type}",
+        "--data-binary",
+        f"@{file_path}",
+        url,
+    ]
+    subprocess.run(cmd, check=True)
+    print(f"Uploaded {file_path.name} successfully.")
+
+
+def submit_to_nvda_store(token: str) -> str:
+    """
+    Open the official NVDA Add-on Store registration issue on nvaccess/addon-datastore.
+    GitHub Actions in nvaccess/addon-datastore automatically parses this issue form,
+    runs manifest & VirusTotal validation, and opens the datastore pull request!
+    """
+    download_url = f"https://github.com/{OWNER}/{REPO}/releases/download/{ADDON_TAG}/{ADDON_FILE}"
+    source_url = f"https://github.com/{OWNER}/{REPO}"
+    issue_body = (
+        f"### Download URL\n\n{download_url}\n\n"
+        f"### Source URL\n\n{source_url}\n\n"
+        f"### Publisher\n\nÖmer Göktaş\n\n"
+        f"### Channel\n\nstable\n\n"
+        f"### License Name\n\nGPL v2\n\n"
+        f"### License URL\n\nhttps://www.gnu.org/licenses/gpl-2.0.html\n"
+    )
+    _, issue = api_request(
+        "POST",
+        "https://api.github.com/repos/nvaccess/addon-datastore/issues",
+        token,
+        data={
+            "title": "[Submit add-on]: netSesTTS 1.0.0",
+            "body": issue_body,
+            "labels": ["autoSubmissionFromIssue"],
+        },
+    )
+    url = issue.get("html_url", "")
+    print(f"Submitted NVDA Add-on Store registration issue: {url}")
+    return url
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Publish Net Ses TTS to GitHub and NVDA Add-on Store.")
+    parser.add_argument("--create-repo", action="store_true", help="Create public GitHub repo if missing.")
+    parser.add_argument("--upload-voices", action="store_true", help="Create voices-v1 release and upload voice ZIPs + voices.json.")
+    parser.add_argument("--release-addon", action="store_true", help="Create v1.0.0 release and upload .nvda-addon.")
+    parser.add_argument("--submit-store", action="store_true", help="Open official registration issue on nvaccess/addon-datastore.")
+    args = parser.parse_args()
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        print("ERROR: Set GITHUB_TOKEN environment variable first.", file=sys.stderr)
+        return 1
+
+    if args.create_repo:
+        ensure_repo(token)
+
+    if args.upload_voices:
+        rel = ensure_release(
+            token,
+            VOICES_TAG,
+            "Net Ses TTS Voice Packs (v1)",
+            "On-demand downloadable Turkish voice packs for Net Ses TTS NVDA add-on (SHA-256 verified).",
+        )
+        for fname in ["voices.json", "levent16k.zip", "ersin16k.zip", "gul16k.zip", "sinan25.zip", "gul_premium.zip"]:
+            p = VOICES_DIR / fname
+            if p.is_file():
+                ct = "application/json" if fname.endswith(".json") else "application/zip"
+                upload_asset(token, rel, p, content_type=ct)
+
+    if args.release_addon:
+        addon_path = DIST_DIR / ADDON_FILE
+        if not addon_path.is_file():
+            raise FileNotFoundError(f"Run python build.py first: {addon_path}")
+        rel = ensure_release(
+            token,
+            ADDON_TAG,
+            "Net Ses TTS 1.0.0",
+            "Initial stable release of Net Ses TTS for NVDA 2024.1 - 2026.3+ (32-bit and 64-bit).",
+        )
+        upload_asset(token, rel, addon_path, content_type="application/octet-stream")
+
+    if args.submit_store:
+        submit_to_nvda_store(token)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

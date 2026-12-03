@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Net Ses TTS - NVDA Add-on</title>
+</head>
+<body>
+<h1>Net Ses TTS</h1>
+<p><strong>Author:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
+<strong>Version:</strong> 1.0.0<br>
+<strong>Compatible NVDA Versions:</strong> 2024.1 – 2026.3+ (32-bit and 64-bit)</p>
+
+<h2>Overview</h2>
+<p><strong>Net Ses TTS</strong> is a free Turkish speech synthesizer add-on for NVDA powered by the native x86/x64 NetOkur synthesis engine, supporting classic Sestek Turkish voices (<strong>Gül 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Sinan</strong>, and <strong>Ersin 16 kHz</strong>).</p>
+<p>Voice data files are not embedded in the <code>.nvda-addon</code> package to keep downloads lightweight. Voices can be downloaded on demand, verified with SHA-256 checksums, and extracted to your NVDA user configuration directory using the built-in <strong>Net Ses TTS Voice Manager</strong>.</p>
+
+<h2>Features</h2>
+<ul>
+<li>Native 32-bit (NVDA 2024.1–2025.x) and 64-bit (NVDA 2026.1+) support without Windows Registry registration.</li>
+<li>Supported speech settings: Voice, Rate, Rate Boost (up to 400%), Pitch, and Volume.</li>
+<li>Full NVDA command support: Index callbacks (Say All compatible), Character mode, Breaks, and inline Rate/Pitch/Volume adjustments.</li>
+<li>Built-in Turkish pronunciation lexicon for common foreign, app, and technology words (YouTube, WhatsApp, Google, Windows, etc.).</li>
+<li>Accessible Voice Manager dialog with download progress, cancellation, SHA-256 verification, and voice deletion.</li>
+</ul>
+
+<h2>Getting Started</h2>
+<ol>
+<li>Install the add-on and restart NVDA.</li>
+<li>Open <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS Voice Manager...</strong> (or open it from <strong>NVDA Settings &gt; Net Ses TTS</strong>).</li>
+<li>Select any voice and press <strong>Download Voice</strong>.</li>
+<li>Once at least one voice is installed, press <strong>Ctrl+NVDA+S</strong> and select <strong>Net Ses TTS</strong>.</li>
+</ol>
+
+<h2>License and Voice Permission</h2>
+<p>The add-on source code is licensed under GNU General Public License v2 (GPL v2). Classic Sestek Turkish voices are provided strictly for free, non-commercial accessibility use by blind and visually impaired users. See <code>SESTEK_LICENSE_NOTICE.md</code> included in the package for details.</p>
+</body>
+</html>

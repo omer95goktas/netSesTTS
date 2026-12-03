@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Net Ses TTS - NVDA Eklentisi</title>
+</head>
+<body>
+<h1>Net Ses TTS</h1>
+<p><strong>Yazar:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
+<strong>Sürüm:</strong> 1.0.0<br>
+<strong>Uyumlu NVDA Sürümleri:</strong> 2024.1 – 2026.3+ (32-bit ve 64-bit)</p>
+
+<h2>Genel Bakış</h2>
+<p><strong>Net Ses TTS</strong>, klasik Sestek Türkçe konuşma seslerini (<strong>Gül 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Sinan</strong> ve <strong>Ersin 16 kHz</strong>) yerel 32-bit ve 64-bit NetOkur sentez motoru aracılığıyla doğrudan NVDA ekran okuyucusunda çalıştıran ücretsiz bir konuşma sentezleyici eklentisidir.</p>
+<p>Eklenti paketi hafif tutulmuştur; ses verileri <code>.nvda-addon</code> içine gömülmez. Sesler, eklenti içinde yer alan <strong>Net Ses TTS Ses Yöneticisi</strong> üzerinden isteğe bağlı olarak indirilir, SHA-256 ile doğrulanır ve NVDA kullanıcı yapılandırma dizinine kurulur.</p>
+
+<h2>Özellikler</h2>
+<ul>
+<li>32-bit (NVDA 2024.1–2025.x) ve 64-bit (NVDA 2026.1+) için tam yerel destek; Windows kayıt defteri kurulumu gerektirmez.</li>
+<li>Desteklenen ayarlar: Ses seçimi, Konuşma Hızı, Hız Artışı (Rate Boost — %400'e kadar), Perde ve Ses Seviyesi.</li>
+<li>Tam NVDA komut desteği: İndeks/Yer imi (Tümü Oku uyumlu), Karakter modu, Duraklama, Perde/Hız/Ses değişimleri.</li>
+<li>Yaygın yabancı uygulama ve teknoloji kelimeleri (YouTube, WhatsApp, Google, Windows vb.) için yerleşik Türkçe telaffuz sözlüğü.</li>
+<li>Erişilebilir Ses Yöneticisi: Çevrimiçi indirme, SHA-256 bütünlük doğrulaması, indirme iptali ve ses silme.</li>
+</ul>
+
+<h2>Ses Kurulumu ve Kullanım</h2>
+<ol>
+<li>Eklentiyi kurduktan sonra NVDA'yı yeniden başlatın.</li>
+<li><strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS Ses Yöneticisi...</strong> yolunu açın (veya <strong>NVDA Ayarları &gt; Net Ses TTS</strong> panelinden açın).</li>
+<li>İstediğiniz sesi seçip <strong>Sesi İndir</strong> düğmesine basın.</li>
+<li>En az bir ses yüklendikten sonra <strong>Ctrl+NVDA+S</strong> ile sentezleyici olarak <strong>Net Ses TTS</strong>'yi seçin.</li>
+</ol>
+
+<h2>Telif Hakkı ve Lisans</h2>
+<p>Eklenti kaynak kodu GNU Genel Kamu Lisansı v2 (GPL v2) ile lisanslanmıştır. Klasik Sestek Türkçe sesleri görme engelli kullanıcılara yönelik ücretsiz ve ticari olmayan erişilebilirlik kullanımı kapsamında sunulmaktadır. Ayrıntılar için paket içindeki <code>SESTEK_LICENSE_NOTICE.md</code> dosyasına bakınız.</p>
+</body>
+</html>

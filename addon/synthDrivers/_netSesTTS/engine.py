@@ -1,0 +1,494 @@
+# -*- coding: utf-8 -*-
+# Net Ses TTS NVDA Add-on
+# Direct ctypes COM bridge to NetOkurTts.dll (x64 & x86, registry-free).
+
+from __future__ import annotations
+
+import ctypes
+import ctypes.wintypes as wt
+import os
+import threading
+from dataclasses import dataclass
+from typing import Callable, Optional, Sequence
+
+SAMPLE_RATE = 16000
+BITS_PER_SAMPLE = 16
+CHANNELS = 1
+
+# SAPI5 fragment action constants
+SPVA_Speak = 0
+SPVA_Silence = 1
+SPVA_Pronounce = 2
+SPVA_Bookmark = 3
+SPVA_SpellOut = 4
+
+# Wait: check exact SAPI5 SPVACTIONS enum order from Windows SDK sapi.h!
+# enum SPVACTIONS { SPVA_Speak=0, SPVA_Silence=1, SPVA_Pronounce=2, SPVA_Bookmark=3, SPVA_SpellOut=4, SPVA_Section=5, SPVA_ParseUnknownTag=6 }
+# SAPI5 engine site action flags
+SPVES_CONTINUE = 0
+SPVES_ABORT = 1 << 0
+SPVES_SKIP = 1 << 1
+
+# SAPI5 event IDs
+SPEI_TTS_BOOKMARK = 4
+
+# COM constants
+COINIT_MULTITHREADED = 0x0
+E_NOINTERFACE = -2147467262
+E_NOTIMPL = -2147467263
+SPERR_NOT_FOUND = -2147200966
+RPC_E_CHANGED_MODE = -2147417850
+
+
+class GUID(ctypes.Structure):
+	_fields_ = [
+		("Data1", wt.DWORD),
+		("Data2", wt.WORD),
+		("Data3", wt.WORD),
+		("Data4", ctypes.c_ubyte * 8),
+	]
+
+
+def _make_guid(d1: int, d2: int, d3: int, d4: Sequence[int]) -> GUID:
+	return GUID(d1, d2, d3, (ctypes.c_ubyte * 8)(*d4))
+
+
+CLSID_NetOkurTts = _make_guid(
+	0x3B1D760B, 0x6931, 0x461F, [0xB8, 0xCF, 0xD3, 0x6A, 0x19, 0x96, 0x85, 0x24]
+)
+IID_IClassFactory = _make_guid(
+	0x00000001, 0x0000, 0x0000, [0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46]
+)
+IID_ISpTTSEngine = _make_guid(
+	0xA74D7C8E, 0x4CC5, 0x4F2F, [0xA6, 0xEB, 0x80, 0x4D, 0xEE, 0x18, 0x50, 0x0E]
+)
+IID_ISpObjectWithToken = _make_guid(
+	0x5B559F40, 0xE952, 0x11D2, [0xBB, 0x91, 0x00, 0xC0, 0x4F, 0x8E, 0xE6, 0xC0]
+)
+SPDFID_WaveFormatEx = _make_guid(
+	0xC31ADBAE, 0x527F, 0x4FF5, [0xA2, 0x30, 0xF6, 0x2B, 0xB6, 0x1F, 0xF7, 0x0C]
+)
+
+
+class WAVEFORMATEX(ctypes.Structure):
+	_fields_ = [
+		("wFormatTag", wt.WORD),
+		("nChannels", wt.WORD),
+		("nSamplesPerSec", wt.DWORD),
+		("nAvgBytesPerSec", wt.DWORD),
+		("nBlockAlign", wt.WORD),
+		("wBitsPerSample", wt.WORD),
+		("cbSize", wt.WORD),
+	]
+
+
+class SPEVENT(ctypes.Structure):
+	_fields_ = [
+		("eEventId", wt.WORD),
+		("elParamType", wt.WORD),
+		("ulStreamNum", wt.ULONG),
+		("ullAudioStreamOffset", ctypes.c_uint64),
+		("wParam", ctypes.c_size_t),
+		("lParam", ctypes.c_ssize_t),
+	]
+
+
+class SPVPITCH(ctypes.Structure):
+	_fields_ = [
+		("MiddleAdj", wt.LONG),
+		("RangeAdj", wt.LONG),
+	]
+
+
+class SPVCONTEXT(ctypes.Structure):
+	_fields_ = [
+		("pCategory", ctypes.c_wchar_p),
+		("pBefore", ctypes.c_wchar_p),
+		("pAfter", ctypes.c_wchar_p),
+	]
+
+
+class SPVSTATE(ctypes.Structure):
+	_fields_ = [
+		("eAction", ctypes.c_int),
+		("LangID", wt.WORD),
+		("wReserved", wt.WORD),
+		("EmphAdj", wt.LONG),
+		("RateAdj", wt.LONG),
+		("Volume", wt.ULONG),
+		("PitchAdj", SPVPITCH),
+		("SilenceMSecs", wt.ULONG),
+		("pPhoneIds", ctypes.c_void_p),
+		("ePartOfSpeech", ctypes.c_int),
+		("Context", SPVCONTEXT),
+	]
+
+
+class SPVTEXTFRAG(ctypes.Structure):
+	pass
+
+
+SPVTEXTFRAG._fields_ = [
+	("pNext", ctypes.POINTER(SPVTEXTFRAG)),
+	("State", SPVSTATE),
+	("pTextStart", ctypes.c_wchar_p),
+	("ulTextLen", wt.ULONG),
+	("ulTextSrcOffset", wt.ULONG),
+]
+
+
+# COM callback prototype definitions
+_QI_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p))
+_ADDREF_T = ctypes.WINFUNCTYPE(wt.ULONG, ctypes.c_void_p)
+_GETSTR_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_void_p))
+_DUMMY_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p)
+
+_ADDEV_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(SPEVENT), wt.ULONG)
+_GETINT_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64))
+_GETACT_T = ctypes.WINFUNCTYPE(wt.DWORD, ctypes.c_void_p)
+_WRITE_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, wt.ULONG, ctypes.POINTER(wt.ULONG))
+_GETRATE_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(wt.LONG))
+_GETVOL_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(wt.USHORT))
+_GETSKIP_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(wt.LONG))
+_COMPSKIP_T = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, wt.LONG)
+
+
+_ole32 = ctypes.windll.ole32
+_CoInitializeEx = _ole32.CoInitializeEx
+_CoInitializeEx.argtypes = [ctypes.c_void_p, wt.DWORD]
+_CoInitializeEx.restype = ctypes.c_long
+
+_CoUninitialize = _ole32.CoUninitialize
+_CoUninitialize.argtypes = []
+_CoUninitialize.restype = None
+
+_CoTaskMemAlloc = _ole32.CoTaskMemAlloc
+_CoTaskMemAlloc.argtypes = [ctypes.c_size_t]
+_CoTaskMemAlloc.restype = ctypes.c_void_p
+
+
+def _vcall(obj: ctypes.c_void_p, idx: int, restype, argtypes, *args):
+	vtbl = ctypes.cast(obj, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+	fn = ctypes.WINFUNCTYPE(restype, ctypes.c_void_p, *argtypes)(vtbl[idx])
+	return fn(obj, *args)
+
+
+def get_arch_subdir() -> str:
+	return "x64" if ctypes.sizeof(ctypes.c_void_p) == 8 else "x86"
+
+
+def get_engine_dll_path() -> str:
+	base = os.path.dirname(os.path.abspath(__file__))
+	return os.path.join(base, "engine", get_arch_subdir(), "NetOkurTts.dll")
+
+
+def get_default_lexicon_path() -> str:
+	base = os.path.dirname(os.path.abspath(__file__))
+	return os.path.join(base, "data", "word_lexicon.tsv")
+
+
+def is_engine_available() -> bool:
+	return os.path.isfile(get_engine_dll_path())
+
+
+_dll_lock = threading.Lock()
+_cached_dll: Optional[ctypes.WinDLL] = None
+
+
+def _load_dll() -> ctypes.WinDLL:
+	global _cached_dll
+	with _dll_lock:
+		if _cached_dll is not None:
+			return _cached_dll
+		dll_path = get_engine_dll_path()
+		if not os.path.isfile(dll_path):
+			raise FileNotFoundError(f"NetOkurTts.dll not found for {get_arch_subdir()}: {dll_path}")
+		dll = ctypes.WinDLL(dll_path)
+		dll.DllGetClassObject.argtypes = [
+			ctypes.POINTER(GUID),
+			ctypes.POINTER(GUID),
+			ctypes.POINTER(ctypes.c_void_p),
+		]
+		dll.DllGetClassObject.restype = ctypes.c_long
+		_cached_dll = dll
+		return dll
+
+
+def init_com_for_thread() -> bool:
+	hr = _CoInitializeEx(None, COINIT_MULTITHREADED)
+	# S_OK (0) or S_FALSE (1) require matching CoUninitialize; RPC_E_CHANGED_MODE does not.
+	return hr in (0, 1)
+
+
+def uninit_com_for_thread(should_uninit: bool) -> None:
+	if should_uninit:
+		_CoUninitialize()
+
+
+@dataclass(frozen=True)
+class FragmentSpec:
+	action: int
+	text: str = ""
+	rate_adj: int = 0
+	pitch_adj: int = 0
+	volume: int = 100
+	silence_ms: int = 0
+
+
+class NetOkurVoiceSession:
+	"""Owns a single registry-free ISpTTSEngine instance bound to one .spd voice."""
+
+	def __init__(self, voice_path: str, lexicon_path: Optional[str] = None) -> None:
+		self.voice_path = voice_path
+		self.lexicon_path = lexicon_path if lexicon_path and os.path.isfile(lexicon_path) else get_default_lexicon_path()
+		if not os.path.isfile(self.lexicon_path):
+			self.lexicon_path = ""
+		self._engine = ctypes.c_void_p()
+		self._tok_cbs = None
+		self._tok_vtbl = None
+		self._tok_obj = None
+		self._open()
+
+	def _open(self) -> None:
+		dll = _load_dll()
+		factory = ctypes.c_void_p()
+		hr = dll.DllGetClassObject(
+			ctypes.byref(CLSID_NetOkurTts),
+			ctypes.byref(IID_IClassFactory),
+			ctypes.byref(factory),
+		)
+		if hr != 0 or not factory.value:
+			raise OSError(f"DllGetClassObject failed (HRESULT={hr & 0xFFFFFFFF:#010x})")
+
+		engine = ctypes.c_void_p()
+		hr = _vcall(
+			factory,
+			3,
+			ctypes.c_long,
+			[ctypes.c_void_p, ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p)],
+			None,
+			ctypes.byref(IID_ISpTTSEngine),
+			ctypes.byref(engine),
+		)
+		if hr != 0 or not engine.value:
+			raise OSError(f"IClassFactory::CreateInstance failed (HRESULT={hr & 0xFFFFFFFF:#010x})")
+
+		with_tok = ctypes.c_void_p()
+		hr = _vcall(
+			engine,
+			0,
+			ctypes.c_long,
+			[ctypes.POINTER(GUID), ctypes.POINTER(ctypes.c_void_p)],
+			ctypes.byref(IID_ISpObjectWithToken),
+			ctypes.byref(with_tok),
+		)
+		if hr != 0 or not with_tok.value:
+			_vcall(engine, 2, wt.ULONG, [])
+			raise OSError(f"QueryInterface(ISpObjectWithToken) failed (HRESULT={hr & 0xFFFFFFFF:#010x})")
+
+		token_vals = {
+			"NetOkurBackend": "own",
+			"NetOkurVoicePath": self.voice_path,
+		}
+		if self.lexicon_path:
+			token_vals["NetOkurLexiconPath"] = self.lexicon_path
+
+		def tok_qi(this, riid, ppv):
+			if ppv:
+				ppv[0] = None
+			return E_NOINTERFACE
+
+		def tok_addref_release(this):
+			return 1
+
+		def tok_get_string(this, name, out_ptr):
+			val = token_vals.get(name)
+			if val is None:
+				out_ptr[0] = None
+				return SPERR_NOT_FOUND
+			encoded = (val + "\0").encode("utf-16le")
+			mem = _CoTaskMemAlloc(len(encoded))
+			if not mem:
+				out_ptr[0] = None
+				return -2147024882  # E_OUTOFMEMORY
+			ctypes.memmove(mem, encoded, len(encoded))
+			out_ptr[0] = mem
+			return 0
+
+		def tok_dummy(this):
+			return E_NOTIMPL
+
+		tok_cbs = [_QI_T(tok_qi), _ADDREF_T(tok_addref_release), _ADDREF_T(tok_addref_release)] + [
+			_DUMMY_T(tok_dummy)
+		] * 25
+		tok_cbs[6] = _GETSTR_T(tok_get_string)
+		tok_vtbl = (ctypes.c_void_p * len(tok_cbs))(*[ctypes.cast(cb, ctypes.c_void_p) for cb in tok_cbs])
+		tok_obj = ctypes.c_void_p(ctypes.addressof(tok_vtbl))
+
+		hr = _vcall(with_tok, 3, ctypes.c_long, [ctypes.c_void_p], ctypes.byref(tok_obj))
+		_vcall(with_tok, 2, wt.ULONG, [])
+		if hr != 0:
+			_vcall(engine, 2, wt.ULONG, [])
+			raise OSError(f"SetObjectToken failed for {self.voice_path} (HRESULT={hr & 0xFFFFFFFF:#010x})")
+
+		self._tok_cbs = tok_cbs
+		self._tok_vtbl = tok_vtbl
+		self._tok_obj = tok_obj
+		self._engine = engine
+
+	def close(self) -> None:
+		engine = self._engine
+		self._engine = ctypes.c_void_p()
+		if engine and engine.value:
+			try:
+				_vcall(engine, 2, wt.ULONG, [])
+			except Exception:
+				pass
+		self._tok_obj = None
+		self._tok_vtbl = None
+		self._tok_cbs = None
+
+	def __del__(self) -> None:
+		try:
+			self.close()
+		except Exception:
+			pass
+
+	def speak(
+		self,
+		fragments: Sequence[FragmentSpec],
+		rate_step: int,
+		volume: int,
+		on_audio: Callable[[bytes], None],
+		on_bookmark: Callable[[int], None],
+		is_cancelled: Callable[[], bool],
+	) -> int:
+		"""Synthesize fragment sequence, streaming 16 kHz mono int16 PCM via on_audio."""
+		if not self._engine or not self._engine.value:
+			raise RuntimeError("NetOkurVoiceSession is closed")
+		if not fragments:
+			return 0
+
+		clamped_rate = max(-10, min(10, int(rate_step)))
+		clamped_vol = max(0, min(100, int(volume)))
+
+		# Keep buffers alive across the native Speak call.
+		c_frags = (SPVTEXTFRAG * len(fragments))()
+		kept_buffers = []
+		src_offset = 0
+		for i, spec in enumerate(fragments):
+			frag = c_frags[i]
+			frag.State.eAction = spec.action
+			frag.State.RateAdj = max(-10, min(10, int(spec.rate_adj)))
+			frag.State.PitchAdj.MiddleAdj = max(-10, min(10, int(spec.pitch_adj)))
+			frag.State.PitchAdj.RangeAdj = 0
+			frag.State.Volume = max(0, min(100, int(spec.volume)))
+			frag.State.SilenceMSecs = max(0, int(spec.silence_ms))
+			if spec.text:
+				buf = ctypes.create_unicode_buffer(spec.text)
+				kept_buffers.append(buf)
+				frag.pTextStart = ctypes.cast(buf, ctypes.c_wchar_p)
+				frag.ulTextLen = len(spec.text)
+			else:
+				frag.pTextStart = None
+				frag.ulTextLen = 0
+			frag.ulTextSrcOffset = src_offset
+			src_offset += frag.ulTextLen
+			if i + 1 < len(fragments):
+				frag.pNext = ctypes.pointer(c_frags[i + 1])
+			else:
+				frag.pNext = None
+
+		def site_qi(this, riid, ppv):
+			if ppv:
+				ppv[0] = None
+			return E_NOINTERFACE
+
+		def site_addref_release(this):
+			return 1
+
+		def site_add_events(this, evs, cnt):
+			if is_cancelled():
+				return 0
+			for idx in range(cnt):
+				ev = evs[idx]
+				if ev.eEventId == SPEI_TTS_BOOKMARK:
+					on_bookmark(int(ev.wParam))
+			return 0
+
+		def site_get_interest(this, out):
+			out[0] = 1 << SPEI_TTS_BOOKMARK
+			return 0
+
+		def site_get_actions(this):
+			return SPVES_ABORT if is_cancelled() else SPVES_CONTINUE
+
+		def site_write(this, buf, cb, written):
+			if is_cancelled():
+				if written:
+					written[0] = 0
+				return 0
+			if cb > 0 and buf:
+				on_audio(ctypes.string_at(buf, cb))
+			if written:
+				written[0] = cb
+			return 0
+
+		def site_get_rate(this, out):
+			out[0] = clamped_rate
+			return 0
+
+		def site_get_volume(this, out):
+			out[0] = clamped_vol
+			return 0
+
+		def site_get_skip(this, t, n):
+			return E_NOTIMPL
+
+		def site_complete_skip(this, n):
+			return 0
+
+		site_cbs = [
+			_QI_T(site_qi),
+			_ADDREF_T(site_addref_release),
+			_ADDREF_T(site_addref_release),
+			_ADDEV_T(site_add_events),
+			_GETINT_T(site_get_interest),
+			_GETACT_T(site_get_actions),
+			_WRITE_T(site_write),
+			_GETRATE_T(site_get_rate),
+			_GETVOL_T(site_get_volume),
+			_GETSKIP_T(site_get_skip),
+			_COMPSKIP_T(site_complete_skip),
+		]
+		site_vtbl = (ctypes.c_void_p * len(site_cbs))(*[ctypes.cast(cb, ctypes.c_void_p) for cb in site_cbs])
+		site_obj = ctypes.c_void_p(ctypes.addressof(site_vtbl))
+
+		wfx = WAVEFORMATEX(
+			1,  # WAVE_FORMAT_PCM
+			CHANNELS,
+			SAMPLE_RATE,
+			SAMPLE_RATE * CHANNELS * (BITS_PER_SAMPLE // 8),
+			CHANNELS * (BITS_PER_SAMPLE // 8),
+			BITS_PER_SAMPLE,
+			0,
+		)
+
+		hr = _vcall(
+			self._engine,
+			3,
+			ctypes.c_long,
+			[
+				wt.DWORD,
+				ctypes.POINTER(GUID),
+				ctypes.POINTER(WAVEFORMATEX),
+				ctypes.POINTER(SPVTEXTFRAG),
+				ctypes.c_void_p,
+			],
+			0,
+			ctypes.byref(SPDFID_WaveFormatEx),
+			ctypes.byref(wfx),
+			ctypes.byref(c_frags[0]),
+			ctypes.byref(site_obj),
+		)
+		return hr

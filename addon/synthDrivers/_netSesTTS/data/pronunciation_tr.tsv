@@ -1,0 +1,736 @@
+# Net Ses TTS - Turkish Pronunciation Lexicon for Common Foreign, Tech & App Words
+# Format: CamelCaseKey<TAB>spoken_turkish
+# pronunciation.py automatically registers BOTH the original form AND the NVDA builtin.dic
+# CamelCase-split form (e.g. "YouTube" -> matches "YouTube", "Youtube", "YOUTUBE", AND "You Tube";
+# "WhatsApp" -> matches "WhatsApp", "Whatsapp", "WHATSAPP", AND "Whats App").
+
+# --- Multi-word brands, OS terms & common UI phrases ---
+Google Play Store	gugıl pley stor
+Google Play	gugıl pley
+Play Store	pley stor
+PlayStore	pley stor
+App Store	ep stor
+AppStore	ep stor
+Google Chrome	gugıl krom
+Google Drive	gugıl drayv
+Google Maps	gugıl meps
+Google Meet	gugıl mit
+Google Docs	gugıl doks
+Google Sheets	gugıl şits
+Google Slides	gugıl slayds
+Google Translate	gugıl trensleyt
+Google Photos	gugıl fotos
+Google Assistant	gugıl asistan
+Google Classroom	gugıl klasrum
+Google Workspace	gugıl vörkspeys
+Apple Music	epıl müzik
+Apple Pay	epıl pey
+Apple Watch	epıl voç
+Apple TV	epıl tivi
+Apple Podcast	epıl podkest
+Microsoft Edge	maykrosoft ec
+Microsoft Office	maykrosoft ofis
+Microsoft Teams	maykrosoft tims
+Microsoft Store	maykrosoft stor
+Microsoft Word	maykrosoft vörd
+Microsoft Excel	maykrosoft eksel
+Microsoft Outlook	maykrosoft autluk
+Visual Studio Code	vijıl stüdyo kod
+Visual Studio	vijıl stüdyo
+VS Code	vi es kod
+Command Prompt	komend prampt
+Task Manager	task menıcır
+Control Panel	kontrol panel
+Recycle Bin	risaykıl bin
+File Explorer	fayıl eksplorır
+Windows Defender	vindovs difendır
+Windows Update	vindovs apdeyt
+Screen Reader	skriin riidır
+Dark Mode	dark mod
+Light Mode	layt mod
+Airplane Mode	eyırpleyn mod
+Caps Lock	keps lok
+Num Lock	nam lok
+Scroll Lock	skrol lok
+Print Screen	print skriin
+Page Up	peyc ap
+Page Down	peyc davn
+Sign In	sayn in
+Sign Out	sayn aut
+Sign Up	sayn ap
+Log In	log in
+Log Out	log aut
+Wi-Fi	vayfay
+E-Mail	imeyil
+E-Posta	e posta
+Open Source	opın sors
+Machine Learning	maşin lörning
+Artificial Intelligence	artifişıl intelicıns
+Deep Learning	diip lörning
+Epic Games	epik geyms
+Counter-Strike	kauntır strayk
+WhatsApp Web	vatsap veb
+YouTube Music	yutup müzik
+YouTube Studio	yutup stüdyo
+YouTube Shorts	yutup şorts
+YouTube Premium	yutup premyum
+Voice Over	voys ovır
+VoiceOver	voys ovır
+TalkBack	tokbek
+Add-On	edon
+Add-Ons	edons
+Check Box	çekbaks
+Combo Box	kombobaks
+Push Notification	puş notifikeyşın
+Two-Factor	tu fektır
+QR Code	kü ar kod
+Live Stream	layv striim
+
+# --- Social media, messaging, video & audio apps (CamelCase auto-split supported!) ---
+YouTube	yutup
+WhatsApp	vatsap
+FaceBook	feysbuk
+Messenger	mesıncır
+Twitter	tivitır
+Threads	treds
+SnapChat	snepçet
+Pinterest	pinterest
+LinkedIn	linkdin
+Twitch	tiviç
+Discord	diskord
+Skype	skayp
+Zoom	zum
+Slack	slek
+Teams	tims
+FaceTime	feystaym
+iMessage	aymesıc
+Viber	vaybır
+WeChat	viçet
+Spotify	spotifay
+NetFlix	netfliks
+Disney	dizni
+Deezer	diizır
+SoundCloud	saundklaud
+Shazam	şazam
+ClubHouse	klabhaus
+Patreon	petriyon
+SubStack	sabstak
+Medium	midyum
+Quora	kuora
+Flickr	flikır
+Vimeo	vimeo
+DailyMotion	deylimoşın
+Audible	odıbıl
+Kindle	kindıl
+GoodReads	gudriids
+TikTok	tiktok
+
+# --- Tech companies, AI, hardware & platforms ---
+Google	gugıl
+Gmail	cimeyil
+OutLook	autluk
+HotMail	hatmeyil
+Yahoo	yahu
+iCloud	ayklaud
+OneDrive	vandrayv
+DropBox	drapbaks
+SharePoint	şeyırpoynt
+OneNote	vannot
+PowerPoint	pavırpoynt
+Excel	eksel
+Word	vörd
+Office	ofis
+Microsoft	maykrosoft
+Windows	vindovs
+Apple	epıl
+iPhone	ayfon
+iPad	ayped
+iPod	aypod
+iMac	aymek
+MacBook	mekbuk
+MacOS	mek os
+AirPods	eyırpods
+AirDrop	eyırdrap
+AirPlay	eyırpley
+CarPlay	karpley
+HomePod	hompod
+Chrome	krom
+ChromeBook	krombuk
+Chromium	kromyum
+FireFox	fayırfoks
+Edge	ec
+Brave	breyv
+DuckDuckGo	dakdakgo
+GitHub	githap
+GitLab	gitlab
+BitBucket	bitbakıt
+StackOverflow	stek ovırflov
+WordPress	vördpres
+WooCommerce	vu komörs
+Shopify	şopifay
+CloudFlare	klaudfleyır
+Vercel	vörsel
+Netlify	netlifay
+FireBase	fayırbeys
+SupaBase	supabeys
+OpenAI	opın ey ay
+ChatGPT	çet ci pi ti
+Claude	klod
+Anthropic	antropik
+Copilot	kopaylıt
+Gemini	cemini
+Perplexity	pörpleksiti
+MidJourney	midcörni
+DeepSeek	diipsiik
+Xiaomi	şayomi
+Huawei	huavey
+OnePlus	vanplas
+Nokia	nokya
+Nvidia	envidya
+Qualcomm	kuolkom
+Broadcom	brodkom
+Logitech	locitek
+Razer	reyzır
+Corsair	korseyr
+Kingston	kingstın
+SanDisk	sendisk
+SeaGate	siigeyt
+PlayStation	pleysteyşın
+Xbox	iksbaks
+Steam	stiim
+MineCraft	maynkraft
+Roblox	robloks
+FortNite	fortnayt
+PayPal	peypal
+MasterCard	mastırkard
+Stripe	strayp
+Wise	vayz
+Binance	baynens
+CoinBase	koynbeys
+BlueTooth	blutut
+WiFi	vayfay
+Wireless	vayırlıs
+Ethernet	eternet
+ThunderBolt	tandırbolt
+Lightning	laytning
+TouchPad	taçped
+TrackPad	trekped
+WebCam	vebkem
+TouchScreen	taçskriin
+SmartWatch	smartvoç
+EarBuds	iyırbads
+HeadSet	hedset
+HeadPhones	hedfons
+HeadPhone	hedfon
+Microphone	mikrofon
+Speaker	spikır
+Speakers	spikırs
+SubWoofer	sabvufır
+SoundBar	saundbar
+
+# --- Software, dev tools & common English UI words ---
+PowerShell	pavırşel
+NotePad	notped
+Explorer	eksplorır
+WinRAR	vinrar
+WinZip	vinzip
+Audacity	odesiti
+PhotoShop	fotoşop
+Illustrator	ilustreytır
+Premiere	premiyer
+LightRoom	laytrum
+Blender	blendır
+Python	paytın
+JavaScript	cava skript
+TypeScript	tayp skript
+Swift	svift
+Flutter	flatır
+React	riekt
+Angular	engulır
+Svelte	svelt
+NodeJS	nod ci es
+Docker	dakır
+Kubernetes	kubernetis
+Postgres	postgres
+PostgreSQL	postgres kü el
+MongoDB	mongo di bi
+SQLite	es kü layt
+MySQL	may es kü el
+Nginx	enciniks
+Apache	apaçi
+Jupyter	cupitır
+Anaconda	anakonda
+VirtualBox	vörçılbaks
+VMware	vi em veyır
+TeamViewer	timviyüvır
+AnyDesk	enidesk
+RustDesk	rastdesk
+WireShark	vayırşark
+PostMan	postmen
+Canva	kanva
+Notion	noşın
+Obsidian	obsidyen
+Trello	trelo
+Jira	cira
+Confluence	konfluıns
+EverNote	evırnot
+BitWarden	bitvordın
+KeePass	kipas
+OnePassword	vanpasvörd
+LastPass	lastpas
+NordVPN	nord vi pi en
+ProtonMail	protonmeyil
+ThunderBird	tandırbörd
+JAWS	cavs
+Braille	breyl
+Speech	spiiç
+Voice	voys
+Voices	voysız
+Audio	odyo
+PodCast	podkest
+PodCasts	podkests
+PlayList	pleylist
+PlayLists	pleylists
+Shorts	şorts
+Reels	riils
+Stories	storis
+Story	stori
+LiveStream	layvstriim
+Stream	striim
+Streaming	striiming
+Streamer	striimır
+Subscribe	sabskrayp
+Subscribed	sabskraypd
+Subscriber	sabskraybır
+Subscribers	sabskraybırs
+Unsubscribe	ansabskrayp
+Like	layk
+Likes	layks
+Liked	laykd
+Dislike	dislayk
+Comment	koment
+Comments	koments
+Share	şeyır
+Shared	şeyırd
+View	viyüv
+Views	viyüvs
+Watch	voç
+Watched	voçd
+Trending	trending
+Explore	eksplor
+History	histori
+Library	laybrıri
+Favorites	feyvırits
+Favorite	feyvırit
+Favourite	feyvırit
+BookMark	bukmark
+BookMarks	bukmarks
+Channel	çenıl
+Channels	çenıls
+Creator	krieytır
+Upload	aplod
+Uploaded	aplodıd
+Uploading	aploding
+Download	davnlod
+Downloads	davnlods
+Downloaded	davnlodıd
+Downloading	davnloding
+Install	instol
+Installed	instold
+Installing	instoling
+Installer	instolır
+Uninstall	aninstol
+Update	apdeyt
+Updated	apdeytıd
+Updating	apdeyting
+Updates	apdeyts
+Upgrade	apgreyd
+Downgrade	davngreyd
+Setup	setap
+BackUp	bekap
+Restore	ristor
+Recovery	rikavıri
+Reset	riset
+Restart	ristart
+Reboot	ribuut
+ShutDown	şatdavn
+Sleep	sliip
+Hibernate	haybırneyt
+Desktop	desktap
+Documents	doküments
+Document	doküment
+Pictures	pikçırs
+Picture	pikçır
+Image	imıc
+Images	imıcıs
+Photo	foto
+Photos	fotos
+Music	müzik
+Sound	saund
+Sounds	saunds
+Folder	foldır
+Folders	foldırs
+Files	fayıls
+FileName	fayılneym
+Archive	arkayv
+Trash	treş
+Recycle	risaykıl
+ShortCut	şortkat
+ShortCuts	şortkats
+ClipBoard	klipbord
+ScreenShot	skriinşat
+Screen	skriin
+FullScreen	fulskriin
+Window	vindov
+ToolBar	tulbar
+SideBar	saydbar
+TaskBar	taskbar
+MenuBar	menübar
+StatusBar	steytısbar
+NavBar	navbar
+Header	hedır
+Footer	futır
+PopUp	papap
+Dialog	diyalog
+Button	batın
+CheckBox	çekbaks
+ComboBox	kombobaks
+DropDown	drapdavn
+Slider	slaydır
+Switch	sviç
+Toggle	togıl
+Widget	vicit
+Widgets	vicits
+PlugIn	plagin
+PlugIns	plagins
+AddOn	edon
+AddOns	edons
+Extension	ekstenşın
+Extensions	ekstenşıns
+Theme	tiim
+Themes	tiims
+Settings	setings
+Preferences	prefırınsıs
+Options	opşıns
+Profile	profayl
+Account	ekaunt
+Accounts	ekaunts
+UserName	yuzırneym
+PassWord	pasvörd
+PassWords	pasvörds
+PassKey	paskii
+LogIn	login
+LogOut	logaut
+SignIn	saynin
+SignOut	saynaut
+SignUp	saynap
+Email	imeyil
+Emails	imeyils
+Mail	meyil
+InBox	inbaks
+OutBox	autbaks
+Draft	draft
+Drafts	drafts
+Reply	riplay
+Forward	forvırd
+Forwarded	forvırdıd
+Compose	kompoz
+Attachment	ateçmınt
+Attachments	ateçmınts
+Notification	notifikeyşın
+Notifications	notifikeyşıns
+Message	mesıc
+Messages	mesıcıs
+Messaging	mesıcing
+Chat	çet
+Chats	çets
+Unread	anred
+Typing	tayping
+Recording	rikording
+Calling	koling
+Incoming	inkaming
+Outgoing	autgoing
+Missed	misd
+Muted	myutıd
+Unmuted	anmyutıd
+Mute	myut
+Unmute	anmyut
+Pinned	pind
+Unpinned	anpind
+Blocked	blokd
+Unblocked	anblokd
+Verified	verifayd
+Official	ofişıl
+Public	pablik
+Private	prayvıt
+Protected	protektıd
+Locked	lokd
+Unlocked	anlokd
+Hidden	hidın
+Visible	vizıbıl
+Connected	konektıd
+Disconnected	diskonektıd
+Online	onlayn
+Offline	oflayn
+Available	eveyılabıl
+Unavailable	aneveyılabıl
+Loading	loding
+Processing	prosesing
+Searching	sörçing
+Search	sörç
+Refresh	rifreş
+Reload	rilod
+Retry	ritray
+Cancel	kensıl
+Cancelled	kensıld
+Canceled	kensıld
+Close	kloz
+Closed	klozd
+Open	opın
+Opened	opınd
+Save	seyv
+Saved	seyvd
+Saving	seyving
+Delete	diliit
+Deleted	diliitıd
+Remove	rimuv
+Removed	rimuvd
+Rename	rineym
+Copy	kopi
+Copied	kopid
+Paste	peyst
+Undo	andu
+Redo	ridu
+Select	silekt
+Selected	silektıd
+Unselected	ansilektıd
+Checked	çekd
+Unchecked	ançekd
+Enable	ineybıl
+Enabled	ineybıld
+Disable	diseybıl
+Disabled	diseybıld
+Apply	eplay
+Confirm	konförm
+Continue	kontinyu
+Skip	skip
+Ignore	ignor
+Finish	finiş
+Finished	finişd
+Done	dan
+Next	nekst
+Previous	priviyıs
+Back	bek
+Home	hom
+HomePage	hompeyc
+WebSite	vebsayt
+WebPage	vebpeyc
+Browser	bravzır
+Cache	keş
+Cookie	kuki
+Cookies	kukis
+Server	sörvır
+Client	klayınt
+Cloud	klaud
+Proxy	proksi
+Router	rautır
+FireWall	fayırvol
+Network	netvörk
+BandWidth	bendvit
+Latency	leytınsi
+Domain	domeyn
+SubDomain	sabdomeyn
+Hosting	hosting
+DataBase	deytabeys
+Storage	storıc
+Memory	memori
+Processor	prosesır
+Battery	batıri
+Charging	çarcing
+Power	pavır
+Brightness	braytnıs
+Volume	volyum
+Display	displey
+Resolution	rezoluşın
+KeyBoard	kibord
+Mouse	maus
+Cursor	körsır
+Scroll	skrol
+Swipe	svayp
+Click	klik
+DoubleClick	dabılklik
+Enter	entır
+Shift	şift
+Space	speys
+Escape	eskeyp
+BackSpace	bekspeys
+Insert	insört
+Control	kontrol
+Command	komend
+Script	skript
+Scripts	skripts
+Source	sors
+Release	riliis
+Releases	riliisıs
+Preview	priviyüv
+Stable	steybıl
+Nightly	naytli
+Custom	kastım
+Default	difolt
+Featured	fiçırd
+Popular	popüler
+Recent	risınt
+Privacy	prayvısi
+Security	sekyuriti
+Support	saport
+FeedBack	fiidbek
+About	ebaut
+Guide	gayd
+Tutorial	tutöriyıl
+ChangeLog	çeynclog
+ReadMe	riidmi
+License	laysıns
+CopyRight	kopirayt
+TradeMark	treydmark
+Terms	törms
+Policy	polisi
+DashBoard	deşbord
+OverView	ovırviyüv
+Summary	samıri
+Details	diiteyls
+Warning	vorning
+Error	eror
+Success	sakses
+Failed	feyld
+Ready	redi
+Busy	bizi
+Idle	aydıl
+Welcome	velkam
+Thanks	tenks
+Please	pliiz
+Guest	gest
+Owner	ovnır
+Member	membır
+Members	membırs
+Group	grup
+Contact	kontekt
+Contacts	kontekts
+Schedule	skecıl
+Reminder	rimayndır
+Reminders	rimayndırs
+Calendar	kelındır
+Weather	vedır
+Clock	klok
+Timer	taymır
+Calculator	kalküleytır
+Play	pley
+Pause	poz
+Paused	pozd
+Resume	rizyum
+Shuffle	şafıl
+Repeat	ripiit
+Captions	kepşıns
+SubTitles	sabtaytıls
+SubTitle	sabtaytıl
+Quality	kualiti
+Speed	spiid
+Rate	reyt
+Pitch	piç
+Premium	premyum
+Plus	plas
+Lite	layt
+Express	ekspres
+Ultimate	altimıt
+Enterprise	entırprayz
+Professional	profeşınıl
+Personal	pörsınıl
+Business	biznıs
+Studio	stüdyo
+Store	stor
+MarketPlace	markıtpleys
+Shop	şop
+Cart	kart
+CheckOut	çekaut
+Payment	peymınt
+Invoice	invoys
+Receipt	risiit
+Shipping	şiping
+Delivery	dilivıri
+Review	riviyüv
+Reviews	riviyüvs
+Rating	reyting
+Score	skor
+Reward	rivord
+Voucher	vauçır
+Discount	diskaunt
+Offer	ofır
+Community	komyuniti
+Question	kuesçın
+Answer	ensır
+Topic	topik
+Thread	tred
+Quote	kuot
+Mention	menşın
+HashTag	heşteg
+Poll	pol
+Quiz	kuiz
+Survey	sörvey
+WorkFlow	vörkflov
+Branch	branç
+Merge	mörc
+Commit	komit
+Pull	pul
+Push	puş
+Clone	klon
+Issue	işu
+Issues	işus
+Package	pekıc
+Packages	pekıcıs
+Project	procekt
+Projects	procekts
+Developer	divelopır
+Developers	divelopırs
+WorkSpace	vörkspeys
+Console	konsol
+Code	kod
+Debug	dibag
+Build	bild
+Deploy	diploy
+Export	eksport
+Convert	konvört
+Compress	kompres
+Extract	ekstrekt
+Encrypt	enkript
+Decrypt	dikript
+Sync	sink
+Synced	sinkd
+Syncing	sinking
+Check	çek
+Filter	filtır
+Drag	dreg
+Press	pres
+Hold	hold
+Double	dabıl
+Single	singıl
+Right	rayt
+Quick	kuik
+Slow	slov
+High	hay
+Low	lov
+Small	smol
+Large	larc
+Empty	empti
+Free	frii
+New	niyv
+More	mor
+Less	les
+Show	şov
+Hide	hayd
+Expand	ekspend
+Collapse	koleps
+Expanded	ekspendıd
+Collapsed	kolepsd
+True	tru
+False	fols
+Unknown	annovn
+Other	adır

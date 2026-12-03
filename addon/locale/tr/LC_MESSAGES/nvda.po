@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: netSesTTS 1.0.0\n"
+"Report-Msgid-Bugs-To: mail@omergoktas.net\n"
+"POT-Creation-Date: 2026-12-03 13:00+0300\n"
+"PO-Revision-Date: 2026-12-03 13:00+0300\n"
+"Last-Translator: Ömer Göktaş <mail@omergoktas.net>\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Net Ses TTS"
+msgstr "Net Ses TTS"
+
+msgid "Net Ses TTS has no installed voices yet. Please download at least one voice from the Net Ses TTS Voice Manager."
+msgstr "Net Ses TTS için henüz yüklü bir ses yok. Lütfen Net Ses TTS Ses Yöneticisi'nden en az bir ses indirin."
+
+msgid "Net Ses TTS Voice Manager"
+msgstr "Net Ses TTS Ses Yöneticisi"
+
+msgid "Select a voice below to download or manage it. Voices are stored in your NVDA user configuration folder."
+msgstr "İndirmek veya yönetmek için aşağıdan bir ses seçin. Ses dosyaları NVDA kullanıcı yapılandırma klasörünüzde saklanır."
+
+msgid "&Voices:"
+msgstr "&Sesler:"
+
+msgid "Voice"
+msgstr "Ses"
+
+msgid "Status"
+msgstr "Durum"
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Ready."
+msgstr "Hazır."
+
+msgid "&Download Voice"
+msgstr "Sesi &İndir"
+
+msgid "C&ancel Download"
+msgstr "İndirmeyi İ&ptal Et"
+
+msgid "D&elete Voice"
+msgstr "Sesi Si&l"
+
+msgid "&Refresh List"
+msgstr "Listeyi Ye&nile"
+
+msgid "&Close"
+msgstr "&Kapat"
+
+msgid "Installing..."
+msgstr "Yükleniyor..."
+
+msgid "Installed"
+msgstr "Yüklü"
+
+msgid "Not installed"
+msgstr "Yüklü değil"
+
+msgid "Refreshing voice catalog..."
+msgstr "Ses kataloğu yenileniyor..."
+
+msgid "Voice list updated ({count} voices available)."
+msgstr "Ses listesi güncellendi ({count} ses mevcut)."
+
+msgid "Could not fetch catalog ({error}). Showing built-in list."
+msgstr "Katalog alınamadı ({error}). Yerleşik liste gösteriliyor."
+
+msgid "Downloading {name}..."
+msgstr "{name} indiriliyor..."
+
+msgid "Downloading {name}: {pct}% ({done} / {total})"
+msgstr "{name} indiriliyor: %{pct} ({done} / {total})"
+
+msgid "Verifying integrity of {name}..."
+msgstr "{name} dosyasının SHA-256 bütünlüğü doğrulanıyor..."
+
+msgid "Extracting {name}: {pct}%"
+msgstr "{name} çıkarılıyor: %{pct}"
+
+msgid "Download cancelled for {name}."
+msgstr "{name} için indirme iptal edildi."
+
+msgid "{name} installed successfully. You can now select it in NVDA Speech settings."
+msgstr "{name} başarıyla yüklendi. Artık NVDA Konuşma ayarlarından seçebilirsiniz."
+
+msgid "Failed to install {name}: {error}"
+msgstr "{name} yüklenemedi: {error}"
+
+msgid "Net Ses TTS Error"
+msgstr "Net Ses TTS Hatası"
+
+msgid "Cancelling..."
+msgstr "İptal ediliyor..."
+
+msgid "Are you sure you want to delete the voice '{name}'?"
+msgstr "'{name}' sesini silmek istediğinizden emin misiniz?"
+
+msgid "Confirm Delete"
+msgstr "Silmeyi Onayla"
+
+msgid "Deleted {name}."
+msgstr "{name} silindi."
+
+msgid "Could not delete {name}: {error}. Switch to another voice first if it is currently active."
+msgstr "{name} silinemedi: {error}. Bu ses şu anda etkinse önce başka bir sese geçin."
+
+msgid "A voice download is currently in progress. Cancel it and close?"
+msgstr "Şu anda bir ses indiriliyor. İptal edip kapatmak istiyor musunuz?"
+
+msgid "Installed voices: {count}"
+msgstr "Yüklü ses sayısı: {count}"
+
+msgid "Open &Voice Manager..."
+msgstr "&Ses Yöneticisini Aç..."
+
+msgid "Open Voices &Folder"
+msgstr "Ses &Klasörünü Aç"
+
+msgid "Net Ses TTS &Voice Manager..."
+msgstr "Net Ses TTS &Ses Yöneticisi..."
+
+msgid "Download and manage Net Ses TTS voices"
+msgstr "Net Ses TTS seslerini indirin ve yönetin"
+
+msgid "Opens the Net Ses TTS Voice Manager dialog"
+msgstr "Net Ses TTS Ses Yöneticisi penceresini açar"

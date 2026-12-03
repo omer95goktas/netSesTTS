@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.part
+*.tmp
+dist/
+build/
+*.nvda-addon
+*.spd
+*.msi
+*.cab
+.vscode/
+.idea/
