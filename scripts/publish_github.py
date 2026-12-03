@@ -13,11 +13,14 @@ You can also run individual stages selectively!
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import pathlib
+import ssl
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -97,29 +100,51 @@ def upload_asset(token: str, rel: dict, file_path: pathlib.Path, content_type: s
     for asset in rel.get("assets", []):
         if asset["name"] == file_path.name:
             api_request("DELETE", asset["url"], token)
-            print(f"Removed old asset {file_path.name}")
+            print(f"Removed old asset {file_path.name}", flush=True)
             break
 
     upload_base = rel["upload_url"].split("{", 1)[0]
     url = f"{upload_base}?name={urllib.parse.quote(file_path.name)}"
+    parsed = urllib.parse.urlparse(url)
     size = file_path.stat().st_size
     print(f"Uploading {file_path.name} ({size / (1024 * 1024):.1f} MB)...", flush=True)
-    # Use curl.exe (built into Windows 10/11) for reliable large streaming uploads up to 2 GB!
-    cmd = [
-        "curl.exe",
-        "-fS",
-        "-X",
-        "POST",
-        "-H",
-        f"Authorization: Bearer {token}",
-        "-H",
-        f"Content-Type: {content_type}",
-        "--data-binary",
-        f"@{file_path}",
-        url,
-    ]
-    subprocess.run(cmd, check=True)
-    print(f"Uploaded {file_path.name} successfully.")
+
+    ctx = ssl.create_default_context()
+    conn = http.client.HTTPSConnection(parsed.hostname, parsed.port or 443, context=ctx, timeout=600)
+    try:
+        path_q = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+        conn.putrequest("POST", path_q)
+        conn.putheader("Authorization", f"Bearer {token}")
+        conn.putheader("User-Agent", "NetSesTTS-Publisher/1.0")
+        conn.putheader("Accept", "application/vnd.github+json")
+        conn.putheader("Content-Type", content_type)
+        conn.putheader("Content-Length", str(size))
+        conn.endheaders()
+
+        sent = 0
+        t0 = time.time()
+        last_log = t0
+        with open(file_path, "rb") as f:
+            while True:
+                chunk = f.read(1024 * 1024)
+                if not chunk:
+                    break
+                conn.send(chunk)
+                sent += len(chunk)
+                now = time.time()
+                if now - last_log >= 15.0 or sent == size:
+                    mb_s = (sent / (1024 * 1024)) / max(now - t0, 0.1)
+                    pct = (sent * 100.0 / size) if size else 100.0
+                    print(f"  {file_path.name}: {pct:.1f}% ({sent / (1024**2):.1f}/{size / (1024**2):.1f} MB, {mb_s:.2f} MB/s)", flush=True)
+                    last_log = now
+
+        resp = conn.getresponse()
+        body = resp.read().decode("utf-8", errors="replace")
+        if resp.status not in (200, 201):
+            raise RuntimeError(f"Upload failed for {file_path.name} ({resp.status}): {body[:500]}")
+        print(f"Uploaded {file_path.name} successfully.", flush=True)
+    finally:
+        conn.close()
 
 
 def submit_to_nvda_store(token: str) -> str:
@@ -176,7 +201,7 @@ def main() -> int:
             "Net Ses TTS Voice Packs (v1)",
             "On-demand downloadable Turkish voice packs for Net Ses TTS NVDA add-on (SHA-256 verified).",
         )
-        for fname in ["voices.json", "levent16k.zip", "ersin16k.zip", "gul16k.zip", "sinan25.zip", "gul_premium.zip"]:
+        for fname in ["voices.json", "gul16k.zip", "levent16k.zip", "ersin16k.zip", "sinan25.zip", "gul_premium.zip"]:
             p = VOICES_DIR / fname
             if p.is_file():
                 ct = "application/json" if fname.endswith(".json") else "application/zip"
