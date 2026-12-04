@@ -149,9 +149,9 @@ def upload_asset(token: str, rel: dict, file_path: pathlib.Path, content_type: s
 
 def submit_to_nvda_store(token: str) -> str:
     """
-    Open the official NVDA Add-on Store registration issue on nvaccess/addon-datastore.
-    GitHub Actions in nvaccess/addon-datastore automatically parses this issue form,
-    runs manifest & VirusTotal validation, and opens the datastore pull request!
+    Open the official NVDA Add-on Store registration issue on nvaccess/addon-datastore
+    using GitHub GraphQL createIssue with issueTemplate='Add-on registration', which
+    automatically applies the 'autoSubmissionFromIssue' label and triggers NV Access's bot.
     """
     download_url = f"https://github.com/{OWNER}/{REPO}/releases/download/{ADDON_TAG}/{ADDON_FILE}"
     source_url = f"https://github.com/{OWNER}/{REPO}"
@@ -163,17 +163,35 @@ def submit_to_nvda_store(token: str) -> str:
         f"### License Name\n\nGPL v2\n\n"
         f"### License URL\n\nhttps://github.com/{OWNER}/{REPO}/blob/main/SESTEK_LICENSE_NOTICE.md\n"
     )
-    _, issue = api_request(
+    mutation = """
+    mutation($input: CreateIssueInput!) {
+      createIssue(input: $input) {
+        issue {
+          number
+          url
+          labels(first: 10) { nodes { name } }
+        }
+      }
+    }
+    """
+    _, res = api_request(
         "POST",
-        "https://api.github.com/repos/nvaccess/addon-datastore/issues",
+        "https://api.github.com/graphql",
         token,
         data={
-            "title": "[Submit add-on]: netSesTTS 1.0.0",
-            "body": issue_body,
-            "labels": ["autoSubmissionFromIssue"],
+            "query": mutation,
+            "variables": {
+                "input": {
+                    "repositoryId": "R_kgDODeB9Ug",
+                    "title": f"[Submit add-on]: Net Ses TTS {ADDON_TAG.lstrip('v')}",
+                    "body": issue_body,
+                    "issueTemplate": "Add-on registration",
+                }
+            },
         },
     )
-    url = issue.get("html_url", "")
+    issue = res.get("data", {}).get("createIssue", {}).get("issue", {})
+    url = issue.get("url", "")
     print(f"Submitted NVDA Add-on Store registration issue: {url}")
     return url
 
