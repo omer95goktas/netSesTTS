@@ -161,7 +161,7 @@ def submit_to_nvda_store(token: str) -> str:
         f"### Publisher\n\nÖmer Göktaş\n\n"
         f"### Channel\n\nstable\n\n"
         f"### License Name\n\nGPL v2\n\n"
-        f"### License URL\n\nhttps://www.gnu.org/licenses/gpl-2.0.html\n"
+        f"### License URL\n\nhttps://github.com/{OWNER}/{REPO}/blob/main/SESTEK_LICENSE_NOTICE.md\n"
     )
     _, issue = api_request(
         "POST",

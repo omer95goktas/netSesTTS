@@ -125,6 +125,9 @@ msgstr "&Ses Yöneticisini Aç..."
 msgid "Open Voices &Folder"
 msgstr "Ses &Klasörünü Aç"
 
+msgid "&License and Usage Terms..."
+msgstr "&Lisans ve Kullanım Koşulları..."
+
 msgid "Net Ses TTS &Voice Manager..."
 msgstr "Net Ses TTS &Ses Yöneticisi..."
 

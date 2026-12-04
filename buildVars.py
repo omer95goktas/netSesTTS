@@ -37,7 +37,7 @@ Distributed free of charge for non-commercial accessibility use with Sestek voic
 	# Add-on license such as GPL 2
 	"addon_license": "GPL v2",
 	# URL for the license document the ad-on is licensed under
-	"addon_licenseURL": "https://www.gnu.org/licenses/gpl-2.0.html",
+	"addon_licenseURL": "https://github.com/omer95goktas/netSesTTS/blob/main/SESTEK_LICENSE_NOTICE.md",
 	# Changelog for version 1.0.0
 	"addon_changelog": _(
 		"""Initial stable release (1.0.0):

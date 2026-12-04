@@ -5,7 +5,7 @@
 - **Yazar:** Ömer Göktaş `<mail@omergoktas.net>`
 - **NVDA Uyumluluğu:** `2024.1` – `2026.3+` (hem 32-bit hem 64-bit)
 - **Kanal:** `stable`
-- **Lisans:** Eklenti kaynak kodu GPL v2; klasik Sestek sesleri ücretsiz ve ticari olmayan erişilebilirlik kullanımı içindir (`SESTEK_LICENSE_NOTICE.md`, `SESTEK_PERMISSION.pdf`).
+- **Lisans ve Ses İzni:** Eklenti kaynak kodu [GPL v2](LICENSE) ile lisanslanmıştır. Klasik Sestek Türkçe sesleri, Sestek yönetiminin **4 Aralık 2026** tarihli yazılı onayıyla görme engelli kullanıcılara yönelik ücretsiz ve ticari olmayan erişilebilirlik kullanımı kapsamında sunulmaktadır; ayrıntılar için [SESTEK_LICENSE_NOTICE.md](SESTEK_LICENSE_NOTICE.md) sayfasına bakınız.
 
 ## Özellikler
 - **Hafif Eklenti Paketi:** Ses dosyaları `.nvda-addon` içine gömülmez; eklenti yalnızca ~1,2 MB boyutundadır.

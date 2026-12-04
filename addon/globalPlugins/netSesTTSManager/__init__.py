@@ -34,18 +34,23 @@ class NetSesTTSSettingsPanel(SettingsPanel):
 		summary = _("Installed voices: {count}").format(count=len(installed))
 		helper.addItem(wx.StaticText(self, label=summary))
 
-		btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
+		btn_sizer = wx.WrapSizer(wx.HORIZONTAL)
 		# Translators: Button in settings panel to open the Voice Manager dialog.
 		open_mgr_btn = wx.Button(self, label=_("Open &Voice Manager..."))
 		open_mgr_btn.Bind(wx.EVT_BUTTON, lambda evt: show_voice_manager(self))
-		btn_sizer.Add(open_mgr_btn, 0, wx.RIGHT, 8)
+		btn_sizer.Add(open_mgr_btn, 0, wx.RIGHT | wx.BOTTOM, 8)
 
 		# Translators: Button in settings panel to open the local voices folder in File Explorer.
 		open_dir_btn = wx.Button(self, label=_("Open Voices &Folder"))
 		open_dir_btn.Bind(wx.EVT_BUTTON, self._on_open_folder)
-		btn_sizer.Add(open_dir_btn, 0)
+		btn_sizer.Add(open_dir_btn, 0, wx.RIGHT | wx.BOTTOM, 8)
 
-		helper.addItem(btn_sizer)
+		# Translators: Button in settings panel to open the License and Usage Terms page.
+		open_lic_btn = wx.Button(self, label=_("&License and Usage Terms..."))
+		open_lic_btn.Bind(wx.EVT_BUTTON, self._on_open_license)
+		btn_sizer.Add(open_lic_btn, 0, wx.BOTTOM, 8)
+
+		helper.addItem(btn_sizer, flag=wx.EXPAND)
 
 	def _on_open_folder(self, evt: wx.CommandEvent) -> None:
 		folder = voiceCatalog.get_voices_dir()
@@ -54,6 +59,27 @@ class NetSesTTSSettingsPanel(SettingsPanel):
 			os.startfile(folder)
 		except Exception:
 			subprocess.Popen(["explorer", folder])
+
+	def _on_open_license(self, evt: wx.CommandEvent) -> None:
+		addon_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+		lang = "en"
+		try:
+			import languageHandler
+
+			if (languageHandler.getLanguage() or "").lower().startswith("tr"):
+				lang = "tr"
+		except Exception:
+			pass
+		lic_path = os.path.join(addon_root, "doc", lang, "license.html")
+		if not os.path.isfile(lic_path):
+			lic_path = os.path.join(addon_root, "doc", "en", "license.html")
+		if os.path.isfile(lic_path):
+			try:
+				os.startfile(lic_path)
+			except Exception:
+				import webbrowser
+
+				webbrowser.open(f"file:///{lic_path.replace(os.sep, '/')}")
 
 	def onSave(self) -> None:
 		pass

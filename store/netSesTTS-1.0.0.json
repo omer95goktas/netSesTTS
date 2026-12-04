@@ -4,7 +4,7 @@
   "URL": "https://github.com/omer95goktas/netSesTTS/releases/download/v1.0.0/netSesTTS-1.0.0.nvda-addon",
   "description": "Turkish speech synthesizer add-on for NVDA powered by the native x86/x64 NetOkur synthesis engine for classic Sestek Turkish voices (Gül, Gül HD Premium, Levent, Sinan, and Ersin).\nVoices are not bundled inside the add-on package; download and manage them on demand via NVDA Menu -> Tools -> Net Ses TTS Voice Manager.\nDistributed free of charge for non-commercial accessibility use with Sestek voice permission (see SESTEK_LICENSE_NOTICE.md).",
   "changelog": "Initial stable release (1.0.0):\n- Native 32-bit (x86) and 64-bit (x64) NetOkur synthesis engine support for NVDA 2024.1 - 2026.3+.\n- Supports classic Sestek Turkish voices: Gül (16 kHz), Gül HD Premium (3.0), Levent (16 kHz), Sinan, and Ersin (16 kHz).\n- Built-in accessible Voice Manager with on-demand download, SHA-256 verification, cancellation, and deletion.\n- Built-in Turkish pronunciation lexicon for common foreign, app, and technology words (YouTube, WhatsApp, Google, Windows, etc.).\n- Full NVDA speech settings (Voice, Rate, Rate Boost up to 400%, Pitch, Volume) and Say All index callbacks.",
-  "sha256": "90984a1bddad9e84acabb4476724aee18dcb9e81fd3dae7104424281ce6c28ae",
+  "sha256": "af70bfa6ef2159208795a9750a1f4c18d8db36c9975264dc87e5339a94f2c058",
   "homepage": "https://github.com/omer95goktas/netSesTTS",
   "addonVersionName": "1.0.0",
   "addonVersionNumber": {
@@ -26,7 +26,7 @@
   "publisher": "Ömer Göktaş",
   "sourceURL": "https://github.com/omer95goktas/netSesTTS",
   "license": "GPL v2",
-  "licenseURL": "https://www.gnu.org/licenses/gpl-2.0.html",
+  "licenseURL": "https://github.com/omer95goktas/netSesTTS/blob/main/SESTEK_LICENSE_NOTICE.md",
   "translations": [
     {
       "language": "tr",
