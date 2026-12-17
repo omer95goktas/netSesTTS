@@ -20,7 +20,7 @@ DEFAULT_CATALOG_URL = (
 )
 MIN_SPD_SIZE = 4592
 CHUNK_SIZE = 256 * 1024
-USER_AGENT = "NetSesTTS-NVDA/1.0.0"
+USER_AGENT = "NetSesTTS-NVDA/1.0.1"
 
 # Built-in fallback catalog (synchronized with voices.json; updated during build/packaging)
 DEFAULT_VOICES: List[Dict[str, object]] = [
@@ -41,6 +41,54 @@ DEFAULT_VOICES: List[Dict[str, object]] = [
         "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/gul16k.zip"
     },
     {
+        "id": "klasik_gul",
+        "name": "Klasik Gül (16 kHz)",
+        "displayName": "Klasik Gül",
+        "language": "tr_TR",
+        "gender": "female",
+        "version": "1.0",
+        "description": "Eski klasik Sestek Gül 16 kHz Türkçe kadın sesi (doğal dalga formu, kompakt sürüm).",
+        "spdFile": "klasik_gul.spd",
+        "archiveFile": "klasik_gul.zip",
+        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/klasik_gul.zip",
+        "spdSize": 666954823,
+        "spdSha256": "9eefb2d72d2715e246fb5dcbdb358d3f3932ea611d288dc4071dd92490354be2",
+        "archiveSize": 491491883,
+        "archiveSha256": "e65e9409ecda50a60db3ee174ead4806da1f4da031d94d058f006729927cc57a"
+    },
+    {
+        "id": "gul_plus",
+        "name": "Gül Plus (16 kHz)",
+        "displayName": "Gül Plus",
+        "language": "tr_TR",
+        "gender": "female",
+        "version": "Plus",
+        "description": "Sestek Gül Plus 16 kHz Türkçe kadın sesi (genişletilmiş doğal dalga formu).",
+        "spdFile": "gul_plus.spd",
+        "archiveFile": "gul_plus.zip",
+        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/gul_plus.zip",
+        "spdSize": 1210732388,
+        "spdSha256": "e85e22c35225c9f5c420dbaf99eb28971ad90cdc59082c0e5f9213a72b284983",
+        "archiveSize": 872254178,
+        "archiveSha256": "6944394b0a89463cb8af372e8448238fdd06797a0e9de0549ce6bc0a58fc33dc"
+    },
+    {
+        "id": "gul_premium",
+        "name": "Gül HD Premium (3.0)",
+        "displayName": "Gül HD Premium",
+        "language": "tr_TR",
+        "gender": "female",
+        "version": "3.0",
+        "description": "Sestek Gül 3.0 yüksek kaliteli (HD Premium) Türkçe kadın sesi.",
+        "spdFile": "gul_premium.spd",
+        "spdSize": 2141091619,
+        "spdSha256": "465a476c050e75e1926367725f80c7376f818a5f96fc5c7718f5505e3352aaeb",
+        "archiveFile": "gul_premium.zip",
+        "archiveSize": 1426221015,
+        "archiveSha256": "0f55b6eb12072d3ad1550219718ec67764aa8ce0c2caa4c5622f506af6e768ad",
+        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/gul_premium.zip"
+    },
+    {
         "id": "levent16k",
         "name": "Levent (16 kHz)",
         "displayName": "Levent",
@@ -55,6 +103,38 @@ DEFAULT_VOICES: List[Dict[str, object]] = [
         "archiveSize": 125486990,
         "archiveSha256": "116d82a1bcce26ad855d21754021b39034aedc649815b0a382ba7d3a48f4acc1",
         "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/levent16k.zip"
+    },
+    {
+        "id": "levent_plus",
+        "name": "Levent Plus (16 kHz)",
+        "displayName": "Levent Plus",
+        "language": "tr_TR",
+        "gender": "male",
+        "version": "Plus",
+        "description": "Eski Sestek Levent Plus 16 kHz Türkçe erkek sesi (nostaljik parametrik ses).",
+        "spdFile": "levent_plus.spd",
+        "archiveFile": "levent_plus.zip",
+        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/levent_plus.zip",
+        "spdSize": 185394042,
+        "spdSha256": "8db2cc062eb9de6062232997e8d404577c8bfa375a4902eec036cc129aafc9a0",
+        "archiveSize": 166754631,
+        "archiveSha256": "c73dba058fdb99e49e5469c12e09465af97a9d6454ea1629d547b3198e2aee17"
+    },
+    {
+        "id": "levent_klasik",
+        "name": "Levent Klasik (16 kHz)",
+        "displayName": "Levent Klasik",
+        "language": "tr_TR",
+        "gender": "male",
+        "version": "Klasik",
+        "description": "En eski klasik Sestek Levent 16 kHz Türkçe erkek sesi (kompakt parametrik ses).",
+        "spdFile": "levent_klasik.spd",
+        "archiveFile": "levent_klasik.zip",
+        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/levent_klasik.zip",
+        "spdSize": 118618996,
+        "spdSha256": "0639f7620d281b9a6022229591c6b48a84fbc12e2aa19ad514c3630c2d8f4430",
+        "archiveSize": 106070609,
+        "archiveSha256": "cc3b558d64f252d03b7f4769b0e2c6a1eaab0898b616428071752cb3b3e5d489"
     },
     {
         "id": "sinan25",
@@ -87,22 +167,6 @@ DEFAULT_VOICES: List[Dict[str, object]] = [
         "archiveSize": 394009397,
         "archiveSha256": "71ed9329c84e8d300db6413ad55b78574f598b590f5f62fe14557622e7cb04ef",
         "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/ersin16k.zip"
-    },
-    {
-        "id": "gul_premium",
-        "name": "Gül HD Premium (3.0)",
-        "displayName": "Gül HD Premium",
-        "language": "tr_TR",
-        "gender": "female",
-        "version": "3.0",
-        "description": "Sestek Gül 3.0 yüksek kaliteli (HD Premium) Türkçe kadın sesi.",
-        "spdFile": "gul_premium.spd",
-        "spdSize": 2141091619,
-        "spdSha256": "465a476c050e75e1926367725f80c7376f818a5f96fc5c7718f5505e3352aaeb",
-        "archiveFile": "gul_premium.zip",
-        "archiveSize": 1426221015,
-        "archiveSha256": "0f55b6eb12072d3ad1550219718ec67764aa8ce0c2caa4c5622f506af6e768ad",
-        "downloadUrl": "https://github.com/omer95goktas/netSesTTS/releases/download/voices-v1/gul_premium.zip"
     }
 ]
 

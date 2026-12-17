@@ -4,7 +4,7 @@
 The Python source code, user interface components, Turkish pronunciation lexicon, and packaging scripts of **Net Ses TTS** are licensed under the **GNU General Public License v2 (GPL v2)** (https://www.gnu.org/licenses/gpl-2.0.html).
 
 ## 2. Sestek Classic Turkish Voices — Written Permission (4 December 2026)
-The classic Turkish voices supported by this add-on (**Gül 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Sinan**, and **Ersin 16 kHz**) are proprietary voice databases belonging to **Sestek Ses ve İletişim Bilgisayar Teknolojileri San. ve Tic. A.Ş.** (https://www.sestek.com).
+The 9 classic Turkish voices supported by this add-on (**Gül 16 kHz**, **Klasik Gül 16 kHz**, **Gül Plus 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Levent Plus 16 kHz**, **Levent Klasik 16 kHz**, **Sinan**, and **Ersin 16 kHz**) are proprietary voice databases belonging to **Sestek Ses ve İletişim Bilgisayar Teknolojileri San. ve Tic. A.Ş.** (https://www.sestek.com).
 
 These voices are **not bundled** inside the `.nvda-addon` package. On **4 December 2026**, Sestek management granted written permission to **Ömer Göktaş (`mail@omergoktas.net`)** for using NetOkur and Sestek's classic Turkish voices in the free **Net Ses TTS** NVDA add-on under the following four conditions:
 

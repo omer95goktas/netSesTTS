@@ -7,11 +7,11 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Author:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Version:</strong> 1.0.0<br>
+<strong>Version:</strong> 1.0.1<br>
 <strong>Compatible NVDA Versions:</strong> 2024.1 – 2026.3+ (32-bit and 64-bit)</p>
 
 <h2>Overview</h2>
-<p><strong>Net Ses TTS</strong> is a free Turkish speech synthesizer add-on for NVDA powered by the native x86/x64 NetOkur synthesis engine, supporting classic Sestek Turkish voices (<strong>Gül 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Sinan</strong>, and <strong>Ersin 16 kHz</strong>).</p>
+<p><strong>Net Ses TTS</strong> is a free Turkish speech synthesizer add-on for NVDA powered by the native x86/x64 NetOkur synthesis engine, supporting 9 classic Sestek Turkish voices (<strong>Gül 16 kHz</strong>, <strong>Klasik Gül 16 kHz</strong>, <strong>Gül Plus 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Levent Plus 16 kHz</strong>, <strong>Levent Klasik 16 kHz</strong>, <strong>Sinan</strong>, and <strong>Ersin 16 kHz</strong>).</p>
 <p>Voice data files are not embedded in the <code>.nvda-addon</code> package to keep downloads lightweight. Voices can be downloaded on demand, verified with SHA-256 checksums, and extracted to your NVDA user configuration directory using the built-in <strong>Net Ses TTS Voice Manager</strong>.</p>
 
 <h2>Features</h2>
@@ -19,20 +19,56 @@
 <li>Native 32-bit (NVDA 2024.1–2025.x) and 64-bit (NVDA 2026.1+) support without Windows Registry registration.</li>
 <li>Supported speech settings: Voice, Rate, Rate Boost (up to 400%), Pitch, and Volume.</li>
 <li>Full NVDA command support: Index callbacks (Say All compatible), Character mode, Breaks, and inline Rate/Pitch/Volume adjustments.</li>
-<li>Built-in Turkish pronunciation lexicon for common foreign, app, and technology words (YouTube, WhatsApp, Google, Windows, etc.).</li>
+<li>Built-in and optionally updatable independent NVDA live Turkish pronunciation dictionary for common foreign, app, and technology words (YouTube, WhatsApp, Google, Windows, etc.).</li>
+<li>Accessible <strong>Pronunciation Dictionary</strong> manager: add personal words, override pronunciations locally, disable individual master entries to speak them literally, or toggle the entire built-in/live dictionary off with one checkbox without affecting master dictionaries.</li>
+<li>Accessible <strong>Document Reader &amp; Audio Converter</strong>: read TXT, MD, HTML, RTF, DOCX, ODT, EPUB, text-based PDF, and clipboard text aloud paragraph by paragraph with automatic resume bookmarks, and export directly to <strong>WAV</strong> or <strong>MP3</strong> (64/96/128 kbps) without external tools.</li>
 <li>Accessible Voice Manager dialog with download progress, cancellation, SHA-256 verification, and voice deletion.</li>
 </ul>
 
 <h2>Getting Started</h2>
 <ol>
 <li>Install the add-on and restart NVDA.</li>
-<li>Open <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS Voice Manager...</strong> (or open it from <strong>NVDA Settings &gt; Net Ses TTS</strong>).</li>
+<li>Open <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS &gt; Voice Manager...</strong> (or open it from <strong>NVDA Settings &gt; Net Ses TTS</strong>).</li>
 <li>Select any voice and press <strong>Download Voice</strong>.</li>
 <li>Once at least one voice is installed, press <strong>Ctrl+NVDA+S</strong> and select <strong>Net Ses TTS</strong>.</li>
 </ol>
 
+<h2>Live and Personal Pronunciation Dictionary</h2>
+<p>Net Ses TTS uses a dedicated, independent online pronunciation dictionary for NVDA so pronunciation fixes can arrive without waiting for a new add-on release. When offline, the cached dictionary or built-in fallback lexicon continues working seamlessly. On secure screens (UAC and lock screen), network requests and file edits are disabled.</p>
+<ul>
+<li>In <strong>NVDA Settings &gt; Net Ses TTS</strong>, you can toggle the built-in and live dictionary on or off, enable <strong>Read strictly literally</strong> to also bypass the engine's own hardcoded units (<code>3 g</code>, <code>3 l</code>, <code>3 m</code>, <code>10 kg</code>, etc.) and abbreviations (<code>TBMM</code>, <code>YÖK</code>, <code>T.C.</code>, <code>Dr.</code>, etc.), enable or disable automatic updates (checked at most once every 24 hours), press <strong>Update Dictionary Now</strong>, or open <strong>Manage Pronunciation Dictionary...</strong>.</li>
+<li>You can also open the dictionary dialog via <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS &gt; Pronunciation Dictionary...</strong> or assign a gesture in <strong>Input Gestures</strong>. Typing in the search box filters immediately and announces the result count; press <strong>Enter</strong> or <strong>Down Arrow</strong> to jump to the first match, and <strong>Ctrl+F</strong> to return to the search box.</li>
+<li>All additions, edits, and disabled words are saved strictly locally in your NVDA user configuration folder (<code>user_pronunciation.tsv</code> and <code>disabled_words.txt</code>). Use <strong>Disable</strong> / <strong>Enable All</strong> to toggle a word across every voice at once, or <strong>Per Voice...</strong> (<code>Alt+P</code>) to disable it only for selected voices; both the <strong>Status</strong> column and the detail line below the list show exactly which voices have the word disabled and which keep it active. Master dictionaries are never modified, and your preferences persist across live updates.</li>
+<li><strong>Precedence:</strong> Disabled words (spoken literally) take highest priority, followed by personal entries/overrides, and then (when enabled in Settings) the per-voice live dictionary, common live dictionary, and built-in fallback lexicon.</li>
+</ul>
+
+<h2>Document Reader &amp; Audio Converter (WAV / MP3)</h2>
+<p>Open the built-in accessible document reader via <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS &gt; Document Reader &amp; Audio Converter...</strong>, from <strong>NVDA Settings &gt; Net Ses TTS</strong>, or by assigning a gesture in <strong>Input Gestures</strong>.</p>
+<ul>
+<li><strong>Supported formats:</strong> <code>TXT</code>, <code>MD</code>, <code>LOG</code>, <code>HTML/HTM/XHTML</code>, <code>RTF</code>, <code>DOCX</code>, <code>ODT</code>, <code>EPUB</code>, text-based <code>PDF</code>, and clipboard text. Scanned image-only PDFs display a friendly notice; legacy <code>.doc</code> files should first be saved as <code>.docx</code>.</li>
+<li><strong>Reading and navigation:</strong> Pick any installed voice along with rate, rate boost, and pitch, and use paragraph-level <strong>Read / Pause / Resume / Stop / Previous / Next</strong> controls. Jump directly to headings or PDF pages with the <strong>Jump to chapter</strong> dropdown. Reading positions are saved automatically (<code>reader_bookmarks.json</code>) so reopening a document offers to resume where you left off. For very large books (&gt;500,000 characters), the text box switches to a snappy read-only preview of the current paragraph while reading and exporting still process the entire document.</li>
+<li><strong>Keyboard shortcuts:</strong> <code>Ctrl+O</code> (open file), <code>Ctrl+E</code> (export WAV/MP3), <code>Ctrl+Space</code> (read/pause/resume), <code>Esc</code> (close).</li>
+<li><strong>WAV and MP3 export:</strong> Press <strong>Export (WAV/MP3)...</strong> to stream audio directly to <strong>WAV</strong> (16 kHz, 16-bit, mono) or <strong>MP3</strong> (44.1 kHz, mono, <code>64 / 96 / 128 kbps</code>) with a configurable pause between paragraphs (ms). MP3 encoding uses Windows' built-in <strong>Media Foundation</strong> encoder—no external <code>ffmpeg</code> or <code>lame</code> binaries are required (on Windows N editions without the Media Feature Pack, WAV export remains available). Active pronunciation dictionary rules and the raw literal setting apply automatically to both reading and exporting. If you enable <strong>Automatically save exported audio next to source file</strong> in <strong>NVDA Settings &gt; Net Ses TTS</strong> or the export options dialog, exporting a file-backed document skips the Save dialog and writes directly beside the source file using the same base name (prompting before overwriting an existing file; clipboard or typed text still shows the Save dialog). This dialog is disabled on secure screens.</li>
+</ul>
+
+<h2>Changes</h2>
+<h3>Version 1.0.1</h3>
+<ul>
+<li><strong>4 new classic Sestek voices (9 voices total):</strong> Added <strong>Klasik Gül (16 kHz)</strong>, <strong>Gül Plus (16 kHz)</strong>, <strong>Levent Plus (16 kHz)</strong>, and <strong>Levent Klasik (16 kHz)</strong> to the Voice Manager with independent per-voice live pronunciation dictionaries and zero extra engine files (existing 5 voices remain untouched).</li>
+<li><strong>Document Reader &amp; WAV/MP3 Audio Converter:</strong> Added an accessible dialog supporting <code>TXT</code>, <code>MD</code>, <code>HTML</code>, <code>RTF</code>, <code>DOCX</code>, <code>ODT</code>, <code>EPUB</code>, text-based <code>PDF</code> (via bundled pure-Python <code>pypdf</code>), and clipboard text, with paragraph-by-paragraph playback, chapter/page jumping, automatic resume bookmarks, large-document preview, and streaming <strong>WAV</strong> (16 kHz mono) or <strong>MP3</strong> (44.1 kHz mono, <code>64/96/128 kbps</code>) export via Windows Media Foundation (no external <code>ffmpeg</code>/<code>lame</code> required). Also added an optional <strong>Automatically save exported audio next to source file</strong> setting (in both NVDA Settings and the export options dialog) that skips the Save dialog for file-backed documents and prompts before overwriting.</li>
+<li><strong>Independent live and personal pronunciation dictionary:</strong> Added per-voice NVDA live pronunciation dictionaries (with offline cache and built-in fallback), <strong>Update Dictionary Now</strong>, optional automatic daily updates (disabled on secure screens), and an accessible <strong>Pronunciation Dictionary</strong> manager to search, add, override, or disable entries across all voices or per voice (showing per-voice status; preferences persist across live updates).</li>
+<li><strong>Read strictly literally option:</strong> Added <strong>Read strictly literally (disable engine's built-in abbreviations and units)</strong> in NVDA Settings to bypass both add-on dictionaries and the engine's hardcoded unit/abbreviation expansions (<code>3 g</code>, <code>3 l</code>, <code>3 m</code>, <code>10 kg</code>, <code>TBMM</code>, <code>YÖK</code>, <code>T.C.</code>, <code>Dr.</code>, etc.) while keeping personal entries active.</li>
+<li><strong>Circumflex vowels and double-<code>o</code> separation:</strong> Added Turkish circumflex vowel announcements (<code>â/Â</code> &rarr; &ldquo;düzeltme işaretli a&rdquo;, <code>î/Î</code> &rarr; &ldquo;düzeltme işaretli i&rdquo;, <code>û/Û</code> &rarr; &ldquo;düzeltme işaretli u&rdquo;) in character mode and when standalone across all voices and modes including raw literal mode (words such as <code>hâlâ</code>, <code>kâğıt</code>, <code>resmî</code>, <code>sükûnet</code> remain untouched; disableable in Dictionary Manager). When the default dictionary is off or raw literal mode is enabled, consecutive <code>o/O</code> letters (such as <code>book</code>, <code>facebook</code>, <code>good</code>, <code>kooperatif</code>) are also split across adjacent speech fragments with zero extra silence so both vowels are clearly heard (default dictionary-on flow remains untouched).</li>
+<li><strong>Engine and pronunciation fixes:</strong> Fixed a case-insensitive weekday collision where <code>pe</code> in 144 spelled acronyms (<code>PDF</code>, <code>JPG</code>, <code>PNG</code>, <code>APK</code>, <code>VPN</code>, <code>GPS</code>, etc.) was spoken as &ldquo;Perşembe&rdquo;. Added disableable Gül (16 kHz) acoustic fixes (<code>pardösü</code> with all suffixes, <code>izliyorum</code>, unsuffixed <code>gazete</code>), single-letter character-mode rules (<code>w</code>, <code>q</code>, <code>x</code>, <code>ğ</code>), and context-aware digit-preceded Turkish unit expansions (<code>1 gr</code>, <code>1 lt</code>, <code>30 sn</code>, <code>100 w</code>, <code>100 m2/m3</code>, <code>5000 mAh</code>, <code>5 kWh</code>, <code>120 km/sa</code>, <code>220 v</code>, <code>50 kr</code>).</li>
+<li><strong>Consolidated submenu:</strong> Grouped Voice Manager, Pronunciation Dictionary, and Document Reader &amp; Audio Converter under a single <strong>NVDA Menu &gt; Tools &gt; Net Ses TTS</strong> submenu.</li>
+</ul>
+<h3>Version 1.0.0</h3>
+<ul>
+<li>Initial stable release: native 32-bit and 64-bit NetOkur engine support, accessible Voice Manager with 5 classic Sestek Turkish voices (Gül, Gül HD Premium, Levent, Sinan, Ersin), Rate Boost up to 400%, and built-in Turkish pronunciation dictionary.</li>
+</ul>
+
 <h2>License and Voice Permission</h2>
-<p>The add-on source code is licensed under GNU General Public License v2 (GPL v2). Classic Sestek Turkish voices are provided strictly for free, non-commercial accessibility use by blind and visually impaired users under Sestek's written approval dated <strong>4 December 2026</strong>.</p>
+<p>The add-on source code is licensed under GNU General Public License v2 (GPL v2). The bundled pure-Python <strong>pypdf</strong> library used for PDF text extraction is licensed under BSD-3-Clause (<code>synthDrivers/_netSesTTS/_vendor/pypdf/LICENSE</code>). Classic Sestek Turkish voices are provided strictly for free, non-commercial accessibility use by blind and visually impaired users under Sestek's written approval dated <strong>4 December 2026</strong>.</p>
 <p><a href="license.html">Open License and Sestek Voice Permission page</a></p>
 </body>
 </html>

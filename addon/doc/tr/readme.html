@@ -7,11 +7,11 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Yazar:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Sürüm:</strong> 1.0.0<br>
+<strong>Sürüm:</strong> 1.0.1<br>
 <strong>Uyumlu NVDA Sürümleri:</strong> 2024.1 – 2026.3+ (32-bit ve 64-bit)</p>
 
 <h2>Genel Bakış</h2>
-<p><strong>Net Ses TTS</strong>, klasik Sestek Türkçe konuşma seslerini (<strong>Gül 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Sinan</strong> ve <strong>Ersin 16 kHz</strong>) yerel 32-bit ve 64-bit NetOkur sentez motoru aracılığıyla doğrudan NVDA ekran okuyucusunda çalıştıran ücretsiz bir konuşma sentezleyici eklentisidir.</p>
+<p><strong>Net Ses TTS</strong>, 9 klasik Sestek Türkçe konuşma sesini (<strong>Gül 16 kHz</strong>, <strong>Klasik Gül 16 kHz</strong>, <strong>Gül Plus 16 kHz</strong>, <strong>Gül HD Premium 3.0</strong>, <strong>Levent 16 kHz</strong>, <strong>Levent Plus 16 kHz</strong>, <strong>Levent Klasik 16 kHz</strong>, <strong>Sinan</strong> ve <strong>Ersin 16 kHz</strong>) yerel 32-bit ve 64-bit NetOkur sentez motoru aracılığıyla doğrudan NVDA ekran okuyucusunda çalıştıran ücretsiz bir konuşma sentezleyici eklentisidir.</p>
 <p>Eklenti paketi hafif tutulmuştur; ses verileri <code>.nvda-addon</code> içine gömülmez. Sesler, eklenti içinde yer alan <strong>Net Ses TTS Ses Yöneticisi</strong> üzerinden isteğe bağlı olarak indirilir, SHA-256 ile doğrulanır ve NVDA kullanıcı yapılandırma dizinine kurulur.</p>
 
 <h2>Özellikler</h2>
@@ -19,20 +19,56 @@
 <li>32-bit (NVDA 2024.1–2025.x) ve 64-bit (NVDA 2026.1+) için tam yerel destek; Windows kayıt defteri kurulumu gerektirmez.</li>
 <li>Desteklenen ayarlar: Ses seçimi, Konuşma Hızı, Hız Artışı (Rate Boost — %400'e kadar), Perde ve Ses Seviyesi.</li>
 <li>Tam NVDA komut desteği: İndeks/Yer imi (Tümü Oku uyumlu), Karakter modu, Duraklama, Perde/Hız/Ses değişimleri.</li>
-<li>Yaygın yabancı uygulama ve teknoloji kelimeleri (YouTube, WhatsApp, Google, Windows vb.) için yerleşik Türkçe telaffuz sözlüğü.</li>
+<li>Yaygın yabancı uygulama ve teknoloji kelimeleri (YouTube, WhatsApp, Google, Windows vb.) için yerleşik ve isteğe bağlı güncellenebilen bağımsız NVDA canlı Türkçe telaffuz sözlüğü.</li>
+<li>Erişilebilir <strong>Telaffuz Sözlüğü</strong> penceresi: ana sözlüğü etkilemeden yalnızca kendi bilgisayarınızda yeni kelime ekleme, mevcut okunuşu düzenleme, istenen kelimeleri devre dışı bırakıp yazıldığı gibi okutma ve tüm yerleşik/canlı sözlüğü tek onay kutusuyla kapatma.</li>
+<li>Erişilebilir <strong>Belge Okuyucu ve Ses Dönüştürücü</strong>: TXT, MD, HTML, RTF, DOCX, ODT, EPUB, metin tabanlı PDF ve pano metinlerini paragraf paragraf seslendirme, kaldığı yeri hatırlama ve harici program gerekmeden doğrudan <strong>WAV</strong> veya <strong>MP3</strong> (64/96/128 kbps) olarak kaydetme.</li>
 <li>Erişilebilir Ses Yöneticisi: Çevrimiçi indirme, SHA-256 bütünlük doğrulaması, indirme iptali ve ses silme.</li>
 </ul>
 
 <h2>Ses Kurulumu ve Kullanım</h2>
 <ol>
 <li>Eklentiyi kurduktan sonra NVDA'yı yeniden başlatın.</li>
-<li><strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS Ses Yöneticisi...</strong> yolunu açın (veya <strong>NVDA Ayarları &gt; Net Ses TTS</strong> panelinden açın).</li>
+<li><strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS &gt; Ses Yöneticisi...</strong> yolunu açın (veya <strong>NVDA Ayarları &gt; Net Ses TTS</strong> panelinden açın).</li>
 <li>İstediğiniz sesi seçip <strong>Sesi İndir</strong> düğmesine basın.</li>
 <li>En az bir ses yüklendikten sonra <strong>Ctrl+NVDA+S</strong> ile sentezleyici olarak <strong>Net Ses TTS</strong>'yi seçin.</li>
 </ol>
 
+<h2>Canlı ve Kişisel Telaffuz Sözlüğü</h2>
+<p>Net Ses TTS, eklenti güncellemesi beklemeden yeni telaffuz düzeltmeleri alabilmeniz için NVDA'ya özel bağımsız bir çevrimiçi telaffuz sözlüğü kullanır. Çevrimdışı olduğunuzda önbellekteki son sözlük veya eklenti içindeki yerleşik yedek sözlük sorunsuz çalışır. Güvenli ekranlarda (UAC ve kilit ekranı) ağ isteği yapılmaz ve dosya düzenleme devre dışıdır.</p>
+<ul>
+<li><strong>NVDA Ayarları &gt; Net Ses TTS</strong> panelinden yerleşik ve canlı sözlüğü tamamen açıp kapatabilir, <strong>Tam ham okuma</strong> seçeneğiyle motorun kendi yerleşik birim (<code>3 g</code>, <code>3 l</code>, <code>3 m</code>, <code>10 kg</code> vb.) ve kısaltma açılımlarını (<code>TBMM</code>, <code>YÖK</code>, <code>T.C.</code>, <code>Dr.</code> vb.) da tek tıkla kapatabilir, otomatik güncellemeyi (açıkken en fazla günde bir kez) yönetebilir, <strong>Canlı Sözlüğü Şimdi Güncelle</strong> düğmesiyle anında güncelleyebilir veya <strong>Telaffuz Sözlüğünü Yönet...</strong> penceresini açabilirsiniz.</li>
+<li>Sözlük penceresine <strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS &gt; Telaffuz Sözlüğü...</strong> yolundan da ulaşabilir ve isterseniz <strong>Girdi Hareketleri</strong> üzerinden kısayol atayabilirsiniz. Arama kutusunda kelime yazarken sonuç sayısı otomatik okunur; <strong>Enter</strong> veya <strong>Aşağı Ok</strong> ile ilk sonuca, <strong>Ctrl+F</strong> ile yeniden arama kutusuna geçebilirsiniz.</li>
+<li>Yaptığınız ekleme, düzenleme ve devre dışı bırakma işlemleri yalnızca kendi bilgisayarınızdaki NVDA yapılandırma klasörüne kaydedilir (<code>user_pronunciation.tsv</code> ve <code>disabled_words.txt</code>). <strong>Devre Dışı Bırak</strong> / <strong>Tümünde Etkinleştir</strong> düğmesiyle bir kelimeyi tek tıkla tüm seslerde kapatıp açabilir, <strong>Hangi Seslerde...</strong> (<code>Alt+H</code>) düğmesiyle kelimeyi yalnızca seçtiğiniz seslerde devre dışı bırakabilirsiniz; her satırın <strong>Durum</strong> sütununda ve listenin altındaki bilgi satırında kelimenin hangi seslerde devre dışı, hangi seslerde etkin olduğu açıkça görünür. Ana sözlükler değiştirilmez ve canlı sözlük güncellense bile tercihleriniz korunur.</li>
+<li><strong>Öncelik sırası:</strong> Önce devre dışı bıraktığınız kelimeler (yazıldığı gibi okunur), ardından kişisel ekleme ve düzenlemeleriniz, sonra (ayarlardan açıksa) seçili sesin canlı sözlüğü, ortak canlı sözlük ve yerleşik sözlük uygulanır.</li>
+</ul>
+
+<h2>Belge Okuyucu ve Ses Dönüştürücü (WAV / MP3)</h2>
+<p>Net Ses TTS içindeki erişilebilir belge okuyucuya <strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS &gt; Belge Okuyucu ve Ses Dönüştürücü...</strong> yolundan, <strong>NVDA Ayarları &gt; Net Ses TTS</strong> panelinden veya <strong>Girdi Hareketleri</strong> üzerinden kısayol atayarak ulaşabilirsiniz.</p>
+<ul>
+<li><strong>Desteklenen biçimler:</strong> <code>TXT</code>, <code>MD</code>, <code>LOG</code>, <code>HTML/HTM/XHTML</code>, <code>RTF</code>, <code>DOCX</code>, <code>ODT</code>, <code>EPUB</code>, metin tabanlı <code>PDF</code> ve pano metni. Yalnızca taranmış görüntü içeren PDF dosyalarında uyarı gösterilir; eski <code>.doc</code> dosyalarının önce <code>.docx</code> olarak kaydedilmesi gerekir.</li>
+<li><strong>Okuma ve gezinme:</strong> Yüklü herhangi bir sesi, konuşma hızını, hız artışını ve perdeyi seçip paragraf paragraf <strong>Oku / Duraklat / Devam Et / Durdur / Önceki / Sonraki</strong> denetimlerini kullanabilirsiniz. Çok başlıklı/sayfalı belgelerde <strong>Bölüm</strong> listesinden hızlıca atlayabilirsiniz. Okuma konumu otomatik olarak yer imi şeklinde kaydedilir (<code>reader_bookmarks.json</code>) ve aynı dosyayı tekrar açtığınızda kaldığınız yerden devam etmeniz sorulur. 500.000 karakterden büyük kitaplarda NVDA'nın yavaşlamaması için metin kutusu yalnızca geçerli paragrafı salt okunur önizlerken okuma ve dışa aktarma tüm belgeyi kapsar.</li>
+<li><strong>Klavye kısayolları:</strong> <code>Ctrl+O</code> (dosya aç), <code>Ctrl+E</code> (WAV/MP3 dışa aktar), <code>Ctrl+Boşluk</code> (oku/duraklat/devam et), <code>Esc</code> (kapat).</li>
+<li><strong>WAV ve MP3 dışa aktarma:</strong> <strong>Dışa Aktar (WAV/MP3)...</strong> düğmesiyle <strong>WAV</strong> (16 kHz, 16-bit, mono) veya <strong>MP3</strong> (44.1 kHz, mono, <code>64 / 96 / 128 kbps</code>) biçiminde ve paragraflar arası özel duraklama süresiyle (ms) ses dosyası oluşturabilirsiniz. MP3 kodlaması Windows'un yerleşik <strong>Media Foundation</strong> bileşeniyle yapılır; harici <code>ffmpeg</code> veya <code>lame</code> gerekmez (Media Feature Pack bulunmayan Windows N sürümlerinde WAV dışa aktarma kullanılabilir). Etkin telaffuz sözlüğü kuralları ve tam ham okuma ayarı hem okuma hem de dışa aktarmada otomatik olarak uygulanır. <strong>NVDA Ayarları &gt; Net Ses TTS</strong> veya dışa aktarma seçenekleri penceresindeki <strong>Dosya adıyla otomatik kaydet</strong> kutusunu işaretlerseniz, dosyadan açılan belgelerde Kaydet penceresi atlanır ve ses doğrudan belgenin bulunduğu klasöre aynı adla kaydedilir (aynı adla dosya varsa üzerine yazmadan önce onay sorulur; pano/elle girilen metinlerde normal Kaydet penceresi açılır). Güvenli ekranlarda bu pencere kapalıdır.</li>
+</ul>
+
+<h2>Sürüm Geçmişi</h2>
+<h3>Sürüm 1.0.1</h3>
+<ul>
+<li><strong>4 yeni klasik Sestek sesi (toplam 9 ses):</strong> Ses Yöneticisi'ne <strong>Klasik Gül (16 kHz)</strong>, <strong>Gül Plus (16 kHz)</strong>, <strong>Levent Plus (16 kHz)</strong> ve <strong>Levent Klasik (16 kHz)</strong> seslerini ekledim. Mevcut 5 ses etkilenmez, ek motor gerekmez ve her yeni ses için bağımsız NVDA canlı telaffuz sözlüğü tanımladım.</li>
+<li><strong>Belge Okuyucu ve WAV/MP3 Ses Dönüştürücü:</strong> <code>TXT</code>, <code>MD</code>, <code>HTML</code>, <code>RTF</code>, <code>DOCX</code>, <code>ODT</code>, <code>EPUB</code>, metin tabanlı <code>PDF</code> (yerleşik saf Python <code>pypdf</code> ile) ve pano metinlerini paragraf paragraf okuyabilen, bölüm/sayfa atlayabilen, kaldığı yeri otomatik hatırlayan ve harici <code>ffmpeg</code>/<code>lame</code> gerekmeden Windows Media Foundation ile doğrudan <strong>WAV</strong> (16 kHz mono) veya <strong>MP3</strong> (44.1 kHz mono, <code>64/96/128 kbps</code>) dışa aktarabilen erişilebilir pencereyi ekledim. Ayrıca hem NVDA Ayarları'na hem dışa aktarma penceresine isteğe bağlı <strong>Dosya adıyla otomatik kaydet</strong> (<code>Alt+A</code>) seçeneğini ekledim (aynı dosya varsa üzerine yazma onayı sorar).</li>
+<li><strong>Bağımsız canlı ve kişisel telaffuz sözlüğü:</strong> NVDA'ya özel ses bazlı canlı telaffuz sözlüğü, <strong>Canlı Sözlüğü Şimdi Güncelle</strong> düğmesi, isteğe bağlı otomatik güncelleme (en fazla günde bir kez, güvenli ekranlarda kapalı) ve erişilebilir <strong>Telaffuz Sözlüğü</strong> yönetim penceresini ekledim. İstediğiniz kelimeyi ekleyebilir, düzenleyebilir, tüm seslerde veya yalnızca seçtiğiniz seslerde devre dışı bırakabilir ve hangi seste etkin/devre dışı olduğunu görebilirsiniz (canlı sözlük güncellense de tercihleriniz korunur).</li>
+<li><strong>Tam ham okuma seçeneği:</strong> Gelen geri bildirim doğrultusunda NVDA Ayarları'na <strong>Tam ham okuma (motorun yerleşik birim ve kısaltma açılımlarını da kapat)</strong> (<code>Alt+H</code>) onay kutusunu ekledim; işaretliyken tüm eklenti sözlükleri ve motorun kendi sabit birim/kısaltma açılımları (<code>3 g</code>, <code>3 l</code>, <code>3 m</code>, <code>10 kg</code>, <code>TBMM</code>, <code>YÖK</code>, <code>T.C.</code>, <code>Dr.</code> vb.) kapanır (kişisel kayıtlar yine çalışır).</li>
+<li><strong>Düzeltme işaretli ünlüler ve çift <code>o</code> ayrımı:</strong> Tüm seslerde ve Tam ham okuma dahil tüm modlarda harf harf gezinirken ve tek başınayken <code>â/Â</code> &rarr; &ldquo;düzeltme işaretli a&rdquo;, <code>î/Î</code> &rarr; &ldquo;düzeltme işaretli i&rdquo; ve <code>û/Û</code> &rarr; &ldquo;düzeltme işaretli u&rdquo; olarak okunmasını ekledim (<code>hâlâ</code>, <code>kâğıt</code>, <code>resmî</code>, <code>sükûnet</code> gibi kelimelerin içi etkilenmez; istenirse sözlükten kapatılabilir). Ayrıca sözlük kapalıyken veya Tam ham okuma açıkken ardışık <code>o/O</code> harflerinin (<code>book</code>, <code>facebook</code>, <code>good</code>, <code>kooperatif</code> vb.) tek <code>o</code> gibi duyulmaması için ekstra sessizlik eklemeden motor parça sınırıyla net biçimde ayrılmasını sağladım (sözlük açıkken doğal akış korunur).</li>
+<li><strong>Motor ve telaffuz düzeltmeleri:</strong> <code>PDF</code>, <code>JPG</code>, <code>PNG</code>, <code>APK</code>, <code>VPN</code>, <code>GPS</code> gibi 144 kısaltmada <code>pe</code> hecesinin &ldquo;Perşembe&rdquo; okunması hatasını çözdüm. Gül (16 kHz) için devre dışı bırakılabilir akustik düzeltmeler (<code>pardösü</code> ve tüm ekleri, <code>izliyorum</code>, ek almamış <code>gazete</code>), harf harf okumada tek harflik sözlük kuralları (<code>w</code>, <code>q</code>, <code>x</code>, <code>ğ</code>) ve bağlam duyarlı rakam+birim açılımları (<code>1 gr</code>, <code>1 lt</code>, <code>30 sn</code>, <code>100 w</code>, <code>100 m2/m3</code>, <code>5000 mAh</code>, <code>5 kWh</code>, <code>120 km/sa</code>, <code>220 v</code>, <code>50 kr</code>) ekledim.</li>
+<li><strong>Sadeleştirilen menü:</strong> Ses Yöneticisi, Telaffuz Sözlüğü ve Belge Okuyucu öğelerini tek bir <strong>NVDA Menüsü &gt; Araçlar &gt; Net Ses TTS</strong> alt menüsü altında topladım.</li>
+</ul>
+<h3>Sürüm 1.0.0</h3>
+<ul>
+<li>İlk kararlı sürüm: yerel 32-bit ve 64-bit NetOkur motor desteği, erişilebilir Ses Yöneticisi ile 5 klasik Sestek Türkçe sesi (Gül, Gül HD Premium, Levent, Sinan, Ersin), %400'e kadar hız artışı ve yerleşik Türkçe telaffuz sözlüğü.</li>
+</ul>
+
 <h2>Telif Hakkı ve Lisans</h2>
-<p>Eklenti kaynak kodu GNU Genel Kamu Lisansı v2 (GPL v2) ile lisanslanmıştır. Klasik Sestek Türkçe sesleri, Sestek yönetiminin <strong>4 Aralık 2026</strong> tarihli yazılı onayıyla görme engelli kullanıcılara yönelik ücretsiz ve ticari olmayan erişilebilirlik kullanımı kapsamında sunulmaktadır.</p>
+<p>Eklenti kaynak kodu GNU Genel Kamu Lisansı v2 (GPL v2) ile lisanslanmıştır. PDF metin çıkarma için paketlenen saf Python <strong>pypdf</strong> kütüphanesi BSD-3-Clause lisansı altındadır (<code>synthDrivers/_netSesTTS/_vendor/pypdf/LICENSE</code>). Klasik Sestek Türkçe sesleri, Sestek yönetiminin <strong>4 Aralık 2026</strong> tarihli yazılı onayıyla görme engelli kullanıcılara yönelik ücretsiz ve ticari olmayan erişilebilirlik kullanımı kapsamında sunulmaktadır.</p>
 <p><a href="license.html">Lisans ve Sestek Ses Kullanım Koşulları sayfasını aç</a></p>
 </body>
 </html>

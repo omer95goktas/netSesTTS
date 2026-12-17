@@ -44,8 +44,12 @@ def sync_voices_catalog_defaults() -> None:
     voices = data.get("voices")
     if not voices:
         return
-    # Canonical display order: Gül, Levent, Sinan, Ersin, Gül HD Premium (5th)
-    order = ["gul16k", "levent16k", "sinan25", "ersin16k", "gul_premium"]
+    # Canonical display order: Gül family, Levent family, Sinan, Ersin (9 voices)
+    order = [
+        "gul16k", "klasik_gul", "gul_plus", "gul_premium",
+        "levent16k", "levent_plus", "levent_klasik",
+        "sinan25", "ersin16k",
+    ]
     by_id = {v["id"]: v for v in voices}
     ordered = [by_id[vid] for vid in order if vid in by_id] + [
         v for v in voices if v["id"] not in order

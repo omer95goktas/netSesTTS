@@ -405,16 +405,28 @@ class SynthDriver(BaseSynthDriver):
 			text_buf.clear()
 			if not joined:
 				return
-			spoken_text = joined if is_char_mode else pronunciation.apply_pronunciation(joined)
-			fragments.append(
-				netokur_engine.FragmentSpec(
-					action=netokur_engine.SPVA_SpellOut if is_char_mode else netokur_engine.SPVA_Speak,
-					text=spoken_text,
-					rate_adj=cur_rate_adj,
-					pitch_adj=cur_pitch_step,
-					volume=cur_frag_volume,
-				)
-			)
+			if is_char_mode:
+				for spell_out, chunk in pronunciation.split_char_mode(joined, voice_id=self._voice):
+					fragments.append(
+						netokur_engine.FragmentSpec(
+							action=netokur_engine.SPVA_SpellOut if spell_out else netokur_engine.SPVA_Speak,
+							text=chunk,
+							rate_adj=cur_rate_adj,
+							pitch_adj=cur_pitch_step,
+							volume=cur_frag_volume,
+						)
+					)
+			else:
+				for chunk in pronunciation.split_for_engine(joined, voice_id=self._voice):
+					fragments.append(
+						netokur_engine.FragmentSpec(
+							action=netokur_engine.SPVA_Speak,
+							text=chunk,
+							rate_adj=cur_rate_adj,
+							pitch_adj=cur_pitch_step,
+							volume=cur_frag_volume,
+						)
+					)
 
 		for item in speechSequence:
 			if isinstance(item, str):

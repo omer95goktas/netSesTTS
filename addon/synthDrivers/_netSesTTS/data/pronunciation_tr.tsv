@@ -734,3 +734,13 @@ True	tru
 False	fols
 Unknown	annovn
 Other	adır
+
+# --- Single letters & media formats (offline fallback) ---
+w	dabılyu
+ww	dabılyu dabılyu
+www	dabılyu dabılyu dabılyu
+q	kyu
+x	iks
+MP3	em pi üç
+MP4	em pi dört
+4.5G	dört buçuk ge

@@ -219,7 +219,18 @@ def main() -> int:
             "Net Ses TTS Voice Packs (v1)",
             "On-demand downloadable Turkish voice packs for Net Ses TTS NVDA add-on (SHA-256 verified).",
         )
-        for fname in ["voices.json", "gul16k.zip", "levent16k.zip", "ersin16k.zip", "sinan25.zip", "gul_premium.zip"]:
+        for fname in [
+            "voices.json",
+            "gul16k.zip",
+            "klasik_gul.zip",
+            "gul_plus.zip",
+            "gul_premium.zip",
+            "levent16k.zip",
+            "levent_plus.zip",
+            "levent_klasik.zip",
+            "sinan25.zip",
+            "ersin16k.zip",
+        ]:
             p = VOICES_DIR / fname
             if p.is_file():
                 ct = "application/json" if fname.endswith(".json") else "application/zip"

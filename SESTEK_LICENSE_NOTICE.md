@@ -8,7 +8,7 @@ The Python source code, user interface components, Turkish pronunciation lexicon
 ---
 
 ## 2. Sestek Classic Turkish Voices — Written Permission (4 December 2026)
-The classic Turkish speech voice databases supported by this add-on (**Gül 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Sinan**, and **Ersin 16 kHz**) are proprietary assets of **Sestek Ses ve İletişim Bilgisayar Teknolojileri San. ve Tic. A.Ş.** (https://www.sestek.com).
+The 9 classic Turkish speech voice databases supported by this add-on (**Gül 16 kHz**, **Klasik Gül 16 kHz**, **Gül Plus 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Levent Plus 16 kHz**, **Levent Klasik 16 kHz**, **Sinan**, and **Ersin 16 kHz**) are proprietary assets of **Sestek Ses ve İletişim Bilgisayar Teknolojileri San. ve Tic. A.Ş.** (https://www.sestek.com).
 
 Voice databases are **not bundled** inside the `.nvda-addon` package; they are downloaded on demand by users via the add-on's Voice Manager from GitHub Releases.
 
@@ -20,7 +20,7 @@ On **4 December 2026**, Sestek management (communicated via Sedat Polat, Senior 
 4. **Scoped Usage:** NetOkur and Sestek voices shall be used solely within the scope of this application (**Net Ses TTS**).
 
 ### Türkçe Özet
-**4 Aralık 2026** tarihinde Sestek yönetimi tarafından (Sedat Polat, Senior IT Specialist — Sestek aracılığıyla), görme engelli bireylere yönelik ücretsiz **Net Ses TTS** NVDA ekran okuyucu eklentisinde NetOkur motoru ve klasik Sestek Türkçe seslerinin (**Gül 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Sinan**, **Ersin 16 kHz**) kullanılmasına, NVDA Eklenti Mağazası üzerinden ücretsiz yayınlanmasına ve eklenti içi Ses Yöneticisi için GitHub Releases üzerinde ücretsiz barındırılmasına aşağıdaki koşullarla yazılı onay verilmiştir:
+**4 Aralık 2026** tarihinde Sestek yönetimi tarafından (Sedat Polat, Senior IT Specialist — Sestek aracılığıyla), görme engelli bireylere yönelik ücretsiz **Net Ses TTS** NVDA ekran okuyucu eklentisinde NetOkur motoru ve klasik Sestek Türkçe seslerinin (**Gül 16 kHz**, **Klasik Gül 16 kHz**, **Gül Plus 16 kHz**, **Gül HD Premium 3.0**, **Levent 16 kHz**, **Levent Plus 16 kHz**, **Levent Klasik 16 kHz**, **Sinan**, **Ersin 16 kHz**) kullanılmasına, NVDA Eklenti Mağazası üzerinden ücretsiz yayınlanmasına ve eklenti içi Ses Yöneticisi için GitHub Releases üzerinde ücretsiz barındırılmasına aşağıdaki koşullarla yazılı onay verilmiştir:
 
 1. Uygulama, görme engelli kullanıcılara ücretsiz olarak sunulacaktır ve ticari amaçla kullanılmayacaktır.
 2. Sestek tarafından herhangi bir kaynak kod paylaşımı yapılmayacaktır.

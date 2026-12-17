@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: netSesTTS 1.0.0\n"
+"Project-Id-Version: netSesTTS 1.0.1\n"
 "Report-Msgid-Bugs-To: mail@omergoktas.net\n"
-"POT-Creation-Date: 2026-12-03 13:00+0300\n"
-"PO-Revision-Date: 2026-12-03 13:00+0300\n"
+"POT-Creation-Date: 2026-12-17 08:30+0300\n"
+"PO-Revision-Date: 2026-12-17 10:35+0300\n"
 "Last-Translator: Ömer Göktaş <mail@omergoktas.net>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -128,11 +128,488 @@ msgstr "Ses &Klasörünü Aç"
 msgid "&License and Usage Terms..."
 msgstr "&Lisans ve Kullanım Koşulları..."
 
-msgid "Net Ses TTS &Voice Manager..."
-msgstr "Net Ses TTS &Ses Yöneticisi..."
+msgid "&Net Ses TTS"
+msgstr "&Net Ses TTS"
+
+msgid "&Voice Manager..."
+msgstr "&Ses Yöneticisi..."
+
+msgid "Pronunciation &Dictionary..."
+msgstr "&Telaffuz Sözlüğü..."
 
 msgid "Download and manage Net Ses TTS voices"
 msgstr "Net Ses TTS seslerini indirin ve yönetin"
 
 msgid "Opens the Net Ses TTS Voice Manager dialog"
 msgstr "Net Ses TTS Ses Yöneticisi penceresini açar"
+
+msgid "Use &built-in and live Turkish pronunciation dictionary"
+msgstr "Yerleşik ve &canlı Türkçe telaffuz sözlüğünü kullan"
+
+msgid "Automatically &update online pronunciation dictionary"
+msgstr "Çevrimiçi telaffuz sözlüğünü &otomatik güncelle"
+
+msgid "Read strictly literally (disable &engine's built-in abbreviations and units)"
+msgstr "Tam &ham okuma (motorun yerleşik birim ve kısaltma açılımlarını da kapat)"
+
+msgid "Update &Dictionary Now"
+msgstr "Canlı Sözlüğü Şim&di Güncelle"
+
+msgid "&Manage Pronunciation Dictionary..."
+msgstr "Telaffuz Sözlüğünü &Yönet..."
+
+msgid "Live dictionary: v{v} (Common: v{c})"
+msgstr "Canlı sözlük: v{v} (Ortak: v{c})"
+
+msgid "Live dictionary: Not downloaded yet (using built-in)"
+msgstr "Canlı sözlük: Henüz indirilmedi (yerleşik sözlük kullanılıyor)"
+
+msgid "Manage and customize Net Ses TTS pronunciation rules"
+msgstr "Net Ses TTS telaffuz kurallarını yönetin ve özelleştirin"
+
+msgid "Opens the Net Ses TTS Pronunciation Dictionary dialog"
+msgstr "Net Ses TTS Telaffuz Sözlüğü penceresini açar"
+
+msgid "Net Ses TTS Pronunciation Dictionary"
+msgstr "Net Ses TTS Telaffuz Sözlüğü"
+
+msgid "Your changes are saved only on this computer. Master built-in and live dictionaries are never modified, and your disabled or edited entries remain preserved after updates."
+msgstr "Yaptığınız değişiklikler yalnızca bu bilgisayara kaydedilir. Ana yerleşik ve canlı sözlükler asla değiştirilmez; devre dışı bıraktığınız veya düzenlediğiniz kayıtlar güncellemelerden sonra da korunur."
+
+msgid "&Voice:"
+msgstr "Seçili &ses:"
+
+msgid "&Show:"
+msgstr "&Göster:"
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Personal only"
+msgstr "Yalnızca kişisel"
+
+msgid "Disabled only"
+msgstr "Yalnızca devre dışı"
+
+msgid "Sea&rch:"
+msgstr "&Ara:"
+
+msgid "Dictionary &list:"
+msgstr "Sözlük &listesi:"
+
+msgid "Word / Phrase"
+msgstr "Kelime / Kalıp"
+
+msgid "Pronunciation"
+msgstr "Okunuş"
+
+msgid "Source"
+msgstr "Kaynak"
+
+msgid "Personal"
+msgstr "Kişisel"
+
+msgid "Live"
+msgstr "Canlı"
+
+msgid "Common"
+msgstr "Ortak"
+
+msgid "Built-in"
+msgstr "Yerleşik"
+
+msgid "Disabled (all voices)"
+msgstr "Devre dışı (tüm sesler)"
+
+msgid "Disabled in all voices (spoken literally)."
+msgstr "Tüm seslerde devre dışı (yazıldığı gibi okunur)."
+
+msgid "Active in all voices."
+msgstr "Tüm seslerde etkin."
+
+msgid "Disabled: {disabled} | Active: {active}"
+msgstr "Devre dışı: {disabled} | Etkin: {active}"
+
+msgid "Active"
+msgstr "Etkin"
+
+msgid "&Add..."
+msgstr "&Ekle..."
+
+msgid "&Edit..."
+msgstr "&Düzenle..."
+
+msgid "&Disable"
+msgstr "Devre Dışı &Bırak"
+
+msgid "E&nable All"
+msgstr "Tümünde Etkinleş&tir"
+
+msgid "&Per Voice..."
+msgstr "&Hangi Seslerde..."
+
+msgid "Re&move Personal"
+msgstr "Kişisel Kuralı S&il"
+
+msgid "&Update Live"
+msgstr "Sözlüğü Gü&ncelle"
+
+msgid "Live: v{v} (Common: v{c})"
+msgstr "Canlı: v{v} (Ortak: v{c})"
+
+msgid "Built-in dictionary only"
+msgstr "Yalnızca yerleşik sözlük"
+
+msgid "Showing {shown} of {total} entries (Personal: {user}, Disabled: {disabled}) - {ver}"
+msgstr "{total} kayıttan {shown} tanesi gösteriliyor (Kişisel: {user}, Devre dışı: {disabled}) - {ver}"
+
+msgid "[Default dictionary is OFF in Settings]"
+msgstr "[Varsayılan sözlük Ayarlar'da KAPALI]"
+
+msgid "[Raw literal mode is ON in Settings]"
+msgstr "[Tam ham okuma Ayarlar'da AÇIK]"
+
+msgid "&Word or phrase:"
+msgstr "&Kelime veya kalıp:"
+
+msgid "&Pronunciation:"
+msgstr "&Okunuş:"
+
+msgid "Default pronunciation: {text}"
+msgstr "Varsayılan okunuş: {text}"
+
+msgid "Please enter both a word/phrase and its pronunciation."
+msgstr "Lütfen hem kelime/kalıp hem de okunuş alanını doldurun."
+
+msgid "Add Pronunciation Entry"
+msgstr "Telaffuz Kaydı Ekle"
+
+msgid "Edit Pronunciation Entry"
+msgstr "Telaffuz Kaydını Düzenle"
+
+msgid "Saved: {word}."
+msgstr "Kaydedildi: {word}."
+
+msgid "Disabled in all voices: {word} (will be spoken literally)."
+msgstr "Tüm seslerde devre dışı bırakıldı: {word} (yazıldığı gibi okunacak)."
+
+msgid "Enabled in all voices: {word}."
+msgstr "Tüm seslerde etkinleştirildi: {word}."
+
+msgid "Saved: {word}. {status}"
+msgstr "Kaydedildi: {word}. {status}"
+
+msgid "Selected: {word} - {status}"
+msgstr "Seçili: {word} - {status}"
+
+msgid "Voice Status: {word}"
+msgstr "Ses Durumu: {word}"
+
+msgid "Checked voices disable '{word}' and speak it literally. Unchecked voices keep the pronunciation rule active."
+msgstr "İşaretli sesler '{word}' kaydını devre dışı bırakır ve yazıldığı gibi okur. İşaretsiz seslerde telaffuz kuralı etkin kalır."
+
+msgid "Disable in &all voices (speak literally)"
+msgstr "&Tüm seslerde devre dışı bırak (yazıldığı gibi oku)"
+
+msgid "Disable in selected &voices:"
+msgstr "Devre dışı bırakılacak &sesler:"
+
+msgid "Remove your personal override for '{word}' and restore the default pronunciation?"
+msgstr "'{word}' için kişisel okunuşunuzu kaldırıp varsayılan okunuşa dönmek istiyor musunuz?"
+
+msgid "Delete your personal entry '{word}'?"
+msgstr "'{word}' kişisel kaydını silmek istiyor musunuz?"
+
+msgid "Removed personal entry: {word}."
+msgstr "Kişisel kayıt kaldırıldı: {word}."
+
+msgid "Updating live pronunciation dictionaries..."
+msgstr "Canlı telaffuz sözlükleri güncelleniyor..."
+
+msgid "Could not update live dictionary: {error}"
+msgstr "Canlı sözlük güncellenemedi: {error}"
+
+msgid "Live dictionary updated (v{ver})."
+msgstr "Canlı sözlük güncellendi (v{ver})."
+
+msgid "Live dictionary is already up to date."
+msgstr "Canlı sözlük zaten güncel."
+
+msgid "Showing {count} entries."
+msgstr "{count} kayıt gösteriliyor."
+
+msgid "No matching entries found."
+msgstr "Sonuç bulunamadı."
+
+msgid "{count} results: {word}, {spoken}"
+msgstr "{count} sonuç: {word}, {spoken}"
+
+msgid "Open Document &Reader..."
+msgstr "&Belge Okuyucuyu Aç..."
+
+msgid "Document &Reader && Audio Converter..."
+msgstr "&Belge Okuyucu ve Ses Dönüştürücü..."
+
+msgid "Read documents aloud and export text to WAV or MP3"
+msgstr "Belgeleri sesli okuyun ve metinleri WAV veya MP3 olarak dışa aktarın"
+
+msgid "Opens the Net Ses TTS Document Reader and Audio Converter dialog"
+msgstr "Net Ses TTS Belge Okuyucu ve Ses Dönüştürücü penceresini açar"
+
+msgid "Net Ses TTS Document Reader"
+msgstr "Net Ses TTS Belge Okuyucu"
+
+msgid "Export Audio Options"
+msgstr "Ses Dışa Aktarma Seçenekleri"
+
+msgid "&Format:"
+msgstr "&Biçim:"
+
+msgid "MP3 (compressed audio)"
+msgstr "MP3 (sıkıştırılmış ses)"
+
+msgid "WAV (uncompressed 16 kHz)"
+msgstr "WAV (sıkıştırılmamış 16 kHz)"
+
+msgid "&Bitrate:"
+msgstr "Bit &hızı:"
+
+msgid "64 kbps (speech, smaller file)"
+msgstr "64 kbps (konuşma, daha küçük dosya)"
+
+msgid "96 kbps (balanced)"
+msgstr "96 kbps (dengeli)"
+
+msgid "128 kbps (higher quality)"
+msgstr "128 kbps (daha yüksek kalite)"
+
+msgid "Pause between &paragraphs (ms):"
+msgstr "Paragraflar arası &duraklama (ms):"
+
+msgid "Windows MP3 encoder is not available on this system (for example, Windows N without Media Feature Pack). You can still export as WAV."
+msgstr "Bu sistemde Windows MP3 kodlayıcısı bulunmuyor (örneğin Media Feature Pack yüklü olmayan Windows N sürümleri). Yine de WAV olarak dışa aktarabilirsiniz."
+
+msgid "Windows MP3 encoder is not available on this system. Please choose WAV instead."
+msgstr "Bu sistemde Windows MP3 kodlayıcısı bulunmuyor. Lütfen bunun yerine WAV seçin."
+
+msgid "Windows MP3 encoder is not available on this system. Please export as WAV instead."
+msgstr "Bu sistemde Windows MP3 kodlayıcısı bulunmuyor. Lütfen bunun yerine WAV olarak dışa aktarın."
+
+msgid "&Open File..."
+msgstr "Dosya &Aç..."
+
+msgid "Paste from Clip&board"
+msgstr "Panodan &Yapıştır"
+
+msgid "C&lear"
+msgstr "Temi&zle"
+
+msgid "&Jump to chapter:"
+msgstr "&Bölüm:"
+
+msgid "&Rate:"
+msgstr "&Hız:"
+
+msgid "Rate boos&t"
+msgstr "Hız a&rtışı"
+
+msgid "&Pitch:"
+msgstr "&Perde:"
+
+msgid "Te&xt:"
+msgstr "&Metin:"
+
+msgid "Rea&d"
+msgstr "&Oku"
+
+msgid "Pa&use"
+msgstr "D&uraklat"
+
+msgid "Res&ume"
+msgstr "De&vam Et"
+
+msgid "&Stop"
+msgstr "&Durdur"
+
+msgid "Prev&ious"
+msgstr "Öncek&i"
+
+msgid "&Next"
+msgstr "So&nraki"
+
+msgid "&Export (WAV/MP3)..."
+msgstr "Dışa Ak&tar (WAV/MP3)..."
+
+msgid "C&ancel Export"
+msgstr "İpta&l Et"
+
+msgid "All supported documents"
+msgstr "Desteklenen tüm belgeler"
+
+msgid "PDF documents"
+msgstr "PDF belgeleri"
+
+msgid "Word documents"
+msgstr "Word belgeleri"
+
+msgid "EPUB e-books"
+msgstr "EPUB e-kitaplar"
+
+msgid "Text and Markdown files"
+msgstr "Metin ve Markdown dosyaları"
+
+msgid "ODT and RTF documents"
+msgstr "ODT ve RTF belgeleri"
+
+msgid "HTML files"
+msgstr "HTML dosyaları"
+
+msgid "MP3 audio"
+msgstr "MP3 ses dosyası"
+
+msgid "WAV audio"
+msgstr "WAV ses dosyası"
+
+msgid "Open Document"
+msgstr "Belge Aç"
+
+msgid "Save Audio File"
+msgstr "Ses Dosyasını Kaydet"
+
+msgid "Page"
+msgstr "Sayfa"
+
+msgid "Chapter"
+msgstr "Bölüm"
+
+msgid "Clipboard"
+msgstr "Pano"
+
+msgid "Untitled"
+msgstr "Adsız"
+
+msgid "{h} h {m} min"
+msgstr "{h} sa {m} dk"
+
+msgid "{m} min {s} s"
+msgstr "{m} dk {s} sn"
+
+msgid "{s} s"
+msgstr "{s} sn"
+
+msgid "The selected file could not be found."
+msgstr "Seçilen dosya bulunamadı."
+
+msgid "The selected file is too large to open safely (maximum 100 MB)."
+msgstr "Seçilen dosya güvenli şekilde açmak için çok büyük (en fazla 100 MB)."
+
+msgid "Legacy Word (.doc) files are not supported. Please save the document as .docx and try again."
+msgstr "Eski Word (.doc) dosyaları desteklenmiyor. Lütfen belgeyi .docx olarak kaydedip tekrar deneyin."
+
+msgid "This file format is not supported."
+msgstr "Bu dosya biçimi desteklenmiyor."
+
+msgid "No readable text was found in this document."
+msgstr "Bu belgede okunabilir metin bulunamadı."
+
+msgid "This file appears to be damaged or is not a valid document archive."
+msgstr "Bu dosya bozuk görünüyor veya geçerli bir belge arşivi değil."
+
+msgid "This PDF file is password-protected or encrypted and cannot be read."
+msgstr "Bu PDF dosyası parola korumalı veya şifreli olduğu için okunamıyor."
+
+msgid "This PDF appears to contain only scanned images with no selectable text."
+msgstr "Bu PDF yalnızca taranmış görüntülerden oluşuyor gibi görünüyor; seçilebilir metin bulunamadı."
+
+msgid "Could not open the document: {error}"
+msgstr "Belge açılamadı: {error}"
+
+msgid "No voices are installed yet. Open Voice Manager from Tools -> Net Ses TTS to download a voice."
+msgstr "Henüz yüklü bir ses yok. Ses indirmek için Araçlar -> Net Ses TTS yolundan Ses Yöneticisi'ni açın."
+
+msgid "Ready. Open a document or paste text to read or export."
+msgstr "Hazır. Okumak veya dışa aktarmak için bir belge açın ya da metin yapıştırın."
+
+msgid "Large document preview — Paragraph {cur} of {total} (full text is read and exported):"
+msgstr "Büyük belge önizlemesi — Paragraf {cur} / {total} (okuma ve dışa aktarma tüm metni kapsar):"
+
+msgid "Loaded: {title} ({count} paragraphs). Paragraph {cur} of {count}."
+msgstr "Yüklendi: {title} ({count} paragraf). Paragraf {cur} / {count}."
+
+msgid "Opening document: {name}..."
+msgstr "Belge açılıyor: {name}..."
+
+msgid "Resume reading from paragraph {cur} of {total}?"
+msgstr "Okumaya {cur} / {total}. paragraftan devam etmek ister misiniz?"
+
+msgid "The clipboard does not contain any text."
+msgstr "Panoda metin bulunmuyor."
+
+msgid "Text cleared."
+msgstr "Metin temizlendi."
+
+msgid "{chapter} — Paragraph {cur} of {total}."
+msgstr "{chapter} — Paragraf {cur} / {total}."
+
+msgid "No Net Ses TTS voices are installed yet. Would you like to open the Voice Manager now?"
+msgstr "Henüz yüklü bir Net Ses TTS sesi yok. Ses Yöneticisi'ni şimdi açmak ister misiniz?"
+
+msgid "Please open a document or enter some text first."
+msgstr "Lütfen önce bir belge açın veya metin girin."
+
+msgid "Reading paragraph {cur} of {total}..."
+msgstr "Okunuyor: paragraf {cur} / {total}..."
+
+msgid "Paused at paragraph {cur} of {total}."
+msgstr "Duraklatıldı: paragraf {cur} / {total}."
+
+msgid "Stopped at paragraph {cur} of {total}."
+msgstr "Durduruldu: paragraf {cur} / {total}."
+
+msgid "Paragraph {cur} of {total}."
+msgstr "Paragraf {cur} / {total}."
+
+msgid "Start of document."
+msgstr "Belgenin başı."
+
+msgid "End of document."
+msgstr "Belgenin sonu."
+
+msgid "Finished reading."
+msgstr "Okuma tamamlandı."
+
+msgid "Playback failed: {error}"
+msgstr "Okuma başarısız oldu: {error}"
+
+msgid "Exporting to {fmt}..."
+msgstr "{fmt} biçiminde dışa aktarılıyor..."
+
+msgid "Exporting: {pct}% ({done} / {total}) — estimated remaining: {eta}"
+msgstr "Dışa aktarılıyor: %{pct} ({done} / {total}) — tahmini kalan: {eta}"
+
+msgid "Exporting: {pct}% ({done} / {total})..."
+msgstr "Dışa aktarılıyor: %{pct} ({done} / {total})..."
+
+msgid "Cancelling export..."
+msgstr "Dışa aktarma iptal ediliyor..."
+
+msgid "Audio export was cancelled."
+msgstr "Ses dışa aktarma iptal edildi."
+
+msgid "Audio export failed: {error}"
+msgstr "Ses dışa aktarma başarısız oldu: {error}"
+
+msgid "Export completed: {name} ({duration}, {size})."
+msgstr "Dışa aktarma tamamlandı: {name} ({duration}, {size})."
+
+msgid "Audio export completed!\n\nFile: {name}\nDuration: {duration}\nSize: {size}\n\nWould you like to open the output folder?"
+msgstr "Ses dışa aktarma tamamlandı!\n\nDosya: {name}\nSüre: {duration}\nBoyut: {size}\n\nÇıkış klasörünü açmak ister misiniz?"
+
+msgid "An audio export is currently in progress. Cancel it and close?"
+msgstr "Şu anda bir ses dışa aktarma işlemi sürüyor. İptal edip kapatmak istiyor musunuz?"
+
+msgid "Automatically &save exported audio next to source file"
+msgstr "Dosya &adıyla otomatik kaydet (belgenin bulunduğu klasöre)"
+
+msgid "'{name}' already exists in this folder. Overwrite it?"
+msgstr "Bu klasörde '{name}' dosyası zaten var. Üzerine yazmak ister misiniz?"
