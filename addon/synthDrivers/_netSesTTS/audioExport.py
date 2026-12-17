@@ -559,6 +559,7 @@ def export_paragraphs_to_audio(
 	rate_boost: bool = False,
 	pitch: int = 50,
 	volume: int = 100,
+	volume_boost: bool = False,
 	pause_ms: int = 350,
 	progress_cb: Optional[Callable[[int, int, float, float], None]] = None,
 	cancel_event: Optional[threading.Event] = None,
@@ -591,6 +592,7 @@ def export_paragraphs_to_audio(
 	rate_step = rate_percent_to_step(rate, rate_boost)
 	pitch_step = pitch_percent_to_step(pitch)
 	clamped_vol = max(0, min(100, int(volume)))
+	use_volume_boost = bool(volume_boost)
 	clamped_pause = max(0, min(5000, int(pause_ms)))
 	silence_bytes = b"\x00" * (int(_SAMPLE_RATE * clamped_pause / 1000.0) * _FRAME_BYTES) if clamped_pause > 0 else b""
 	eff_bitrate = bitrate_kbps if bitrate_kbps in SUPPORTED_MP3_BITRATES else 64
@@ -627,6 +629,8 @@ def export_paragraphs_to_audio(
 			if write_errors or _is_cancelled():
 				return
 			try:
+				if use_volume_boost:
+					pcm = engine.apply_volume_boost(pcm)
 				writer.write_pcm(pcm)
 				para_pcm_bytes[0] += len(pcm)
 			except BaseException as exc:

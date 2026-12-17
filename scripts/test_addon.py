@@ -125,6 +125,8 @@ def test_gettext_mo():
     assert trans.gettext("&Voice Manager...") == "&Ses Yöneticisi..."
     assert trans.gettext("Pronunciation &Dictionary...") == "&Telaffuz Sözlüğü..."
     assert trans.gettext("Document &Reader && Audio Converter...") == "&Belge Okuyucu ve Ses Dönüştürücü..."
+    assert trans.gettext("Send &Feedback...") == "&Geri Bildirim Gönder..."
+    assert trans.gettext("Volu&me boost") == "Ses kazan&cı"
 
     all_strings: set[str] = set()
     for py_file in sorted(ADDON_DIR.rglob("*.py")):
@@ -181,6 +183,7 @@ def test_gettext_mo():
         "&Voice Manager...",
         "Pronunciation &Dictionary...",
         "Document &Reader && Audio Converter...",
+        "Send &Feedback...",
     ]
     _assert_unique_mnemonics("ToolsSubmenu EN", submenu_en)
     _assert_unique_mnemonics("ToolsSubmenu TR", [trans.gettext(s) for s in submenu_en])
@@ -194,6 +197,7 @@ def test_gettext_mo():
         "&Rate:",
         "Rate boos&t",
         "&Pitch:",
+        "Volu&me boost",
         "Te&xt:",
         "&Stop",
         "Prev&ious",
@@ -235,9 +239,15 @@ def test_addon_package():
         manifest_tr = zf.read("locale/tr/manifest.ini").decode("utf-8")
         readme_tr = zf.read("doc/tr/readme.html").decode("utf-8")
         readme_en = zf.read("doc/en/readme.html").decode("utf-8")
+        feedback_tr = zf.read("doc/tr/feedback.html").decode("utf-8")
+        feedback_en = zf.read("doc/en/feedback.html").decode("utf-8")
     assert f"version = {ver}" in manifest_en, "manifest.ini version mismatch"
     assert f"Sürüm:</strong> {ver}" in readme_tr, "Turkish readme version mismatch"
     assert f"Version:</strong> {ver}" in readme_en, "English readme version mismatch"
+    for label, fb in (("feedback_tr", feedback_tr), ("feedback_en", feedback_en)):
+        assert "https://github.com/nvaccess/addon-datastore/discussions/13495" in fb, f"Missing discussions link in {label}"
+        assert "mailto:mail@omergoktas.net" in fb, f"Missing email link in {label}"
+        assert "apps.omergoktas.net" not in fb.lower(), f"Unexpected apps.omergoktas.net link in {label}"
     for label, blob in (("manifest_en", manifest_en), ("manifest_tr", manifest_tr), ("readme_tr", readme_tr), ("readme_en", readme_en)):
         low = blob.lower()
         for banned in ("geveze",):
@@ -248,8 +258,10 @@ def test_addon_package():
         "locale/tr/LC_MESSAGES/nvda.mo",
         "doc/en/readme.html",
         "doc/en/license.html",
+        "doc/en/feedback.html",
         "doc/tr/readme.html",
         "doc/tr/license.html",
+        "doc/tr/feedback.html",
         "SESTEK_LICENSE_NOTICE.md",
         "synthDrivers/netSesTTS.py",
         "synthDrivers/_netSesTTS/__init__.py",
@@ -386,6 +398,21 @@ def test_engine_and_synthdriver():
         sdh.synthIndexReached = _Notifier(reached_indices)
         sdh.synthDoneSpeaking = _Notifier(done_events)
         sys.modules["synthDriverHandler"] = sdh
+
+        asu = types.ModuleType("autoSettingsUtils")
+        asu_ds = types.ModuleType("autoSettingsUtils.driverSetting")
+        class BooleanDriverSetting:
+            def __init__(self, id, displayNameWithAccelerator, availableInSettingsRing=False, displayName=None, defaultVal=False, useConfig=True):
+                self.id = id
+                self.displayNameWithAccelerator = displayNameWithAccelerator
+                self.availableInSettingsRing = availableInSettingsRing
+                self.displayName = displayName or displayNameWithAccelerator.replace("&", "")
+                self.defaultVal = defaultVal
+                self.useConfig = useConfig
+        asu_ds.BooleanDriverSetting = BooleanDriverSetting
+        asu.driverSetting = asu_ds
+        sys.modules["autoSettingsUtils"] = asu
+        sys.modules["autoSettingsUtils.driverSetting"] = asu_ds
 
         # Test voiceCatalog local download & SHA-256 verification using levent16k.zip (fast, 128 MB)
         if voices_json.is_file():
@@ -673,6 +700,22 @@ def test_engine_and_synthdriver():
         drv._set_rateBoost(True)
         drv._set_pitch(55)
         drv._set_volume(90)
+        assert drv._get_volumeBoost() is False
+        assert any(getattr(s, "id", None) == "volumeBoost" for s in drv.supportedSettings)
+        drv._set_volumeBoost(True)
+        assert drv._get_volumeBoost() is True
+        drv._set_volumeBoost(False)
+
+        # Verify soft-limited 16-bit PCM volume boost LUT & edge cases
+        import struct
+        sample_in = struct.pack("<hhhhh", 0, 1000, -1000, 32767, -32768)
+        sample_out = struct.unpack("<hhhhh", engine.apply_volume_boost(sample_in))
+        assert sample_out[0] == 0
+        assert sample_out[1] == 2200 and sample_out[2] == -2200
+        assert 32300 <= sample_out[3] <= 32375 and -32375 <= sample_out[4] <= -32300
+        assert engine.apply_volume_boost(b"") == b""
+        assert engine.apply_volume_boost(b"\x01") == b"\x01"
+        assert engine.apply_volume_boost(b"\x00\x00\x7f") == b"\x00\x00"
 
         drv.speak([
             "Merhaba dünya.",
@@ -701,8 +744,12 @@ def test_engine_and_synthdriver():
         assert (time.time() - t_cancel) < 0.2
         # Verify CharacterModeCommand keeps multi-char words spelled out while mapping single letters like 'w'
         captured_frags = []
+        captured_boosts = []
         orig_enqueue = drv._worker.enqueue_speak
-        drv._worker.enqueue_speak = lambda gen, vp, frags, rate, vol: captured_frags.extend(frags)
+        drv._worker.enqueue_speak = lambda gen, vp, frags, rate, vol, volume_boost=False: (
+            captured_frags.extend(frags),
+            captured_boosts.append(volume_boost),
+        )
         try:
             drv.speak([
                 "YouTube",
@@ -717,8 +764,13 @@ def test_engine_and_synthdriver():
                 CharacterModeCommand(False),
                 "WhatsApp",
             ])
+            drv._set_volumeBoost(True)
+            drv.speak(["test"])
+            drv._set_volumeBoost(False)
         finally:
             drv._worker.enqueue_speak = orig_enqueue
+        assert captured_boosts == [False, True], f"volumeBoost forwarding failed: {captured_boosts}"
+        captured_frags = captured_frags[:-1]
         frag_summary = [(f.action, f.text) for f in captured_frags]
         assert frag_summary == [
             (engine.SPVA_Speak, "yutup"),
@@ -762,19 +814,33 @@ def test_engine_and_synthdriver():
         assert pronunciation.apply_pronunciation("https http", "gul16k") == "hetetepese hetetepe"
         assert pronunciation.apply_for_engine("pdf apk jpg", "gul16k") == "p'e de fe a p'e ka je p'e ge"
 
-        # Verify Gül (16 kHz) acoustic fixes (all suffixes for pardösü, whole-word izliyorum & unsuffixed gazete)
-        assert pronunciation.apply_pronunciation("pardösü Pardösüye pardösüsünü pardösüler", "gul16k") == (
-            "par dösü par dösüye par dösüsünü par dösüler"
+        # Verify Gül 16 kHz family acoustic fixes (pardösü, izliyorum, unsuffixed gazete on gul16k/klasik_gul/gul_plus; kipini* on gul16k only)
+        for gfam in ("gul16k", "klasik_gul", "gul_plus"):
+            assert pronunciation.apply_pronunciation("pardösü Pardösüye pardösüsünü pardösüler", gfam) == (
+                "par dösü par dösüye par dösüsünü par dösüler"
+            ), f"pardösü failed on {gfam}"
+            assert pronunciation.apply_pronunciation("İzliyorum izliyorum Gazete gazete gazeteler gazeteyi", gfam) == (
+                "iz liyorum iz liyorum gaze te gaze te gazeteler gazeteyi"
+            ), f"izliyorum/gazete failed on {gfam}"
+        assert pronunciation.apply_pronunciation(
+            "kipini Kipini KİPİNİ kipin kipine kipinde kipinden kipimiz kipiniz kipi kipidir",
+            "gul16k",
+        ) == "ki pini ki pini ki pini ki pin ki pine ki pinde ki pinden ki pimiz ki piniz ki pi ki pidir"
+        assert pronunciation.apply_pronunciation("kip ekip takip rakip kıpır KIPIR", "gul16k") == (
+            "kip ekip takip rakip kıpır KIPIR"
         )
-        assert pronunciation.apply_pronunciation("İzliyorum izliyorum Gazete gazete gazeteler gazeteyi", "gul16k") == (
-            "iz liyorum iz liyorum ga zete ga zete gazeteler gazeteyi"
-        )
-        # Must NOT alter other voices like levent16k
-        assert pronunciation.apply_pronunciation("pardösü izliyorum gazete", "levent16k") == "pardösü izliyorum gazete"
-        # Disabling 'gazete' disables the acoustic fix
+        # Must NOT alter other voices (levent16k, gul_premium) or leak kipini to other Gül variants
+        for untouched_v in ("levent16k", "gul_premium"):
+            assert pronunciation.apply_pronunciation("pardösü izliyorum gazete kipini", untouched_v) == "pardösü izliyorum gazete kipini"
+        for other_g in ("gul_plus", "gul_premium", "klasik_gul"):
+            assert pronunciation.apply_pronunciation("kipini", other_g) == "kipini", f"kipini leaked to {other_g}"
+        # Disabling 'gazete' / 'kipini' disables the acoustic fix
         pronunciation.set_word_disabled("gazete", True)
         assert pronunciation.apply_pronunciation("gazete", "gul16k") == "gazete"
         pronunciation.set_word_disabled("gazete", False)
+        pronunciation.set_word_disabled("kipini", True)
+        assert pronunciation.apply_pronunciation("kipini", "gul16k") == "kipini"
+        pronunciation.set_word_disabled("kipini", False)
 
         # Verify strict raw literal mode (disables dicts, digit units, AND NetOkur's hardcoded rules)
         liveDictionary.set_raw_literal_mode(True)
@@ -789,7 +855,32 @@ def test_engine_and_synthdriver():
         assert pronunciation.apply_for_engine("TBMM YÖK T.C. A.Ş. TÜİK Prof. Dr. Ali Dr.Ali Sa Pt", "gul16k") == (
             "te be me me y'ök te ce a şe t'üik p'rof de re Ali de re Ali s'a p'e te"
         )
+        # Core letter names (w/q/x) and NVDA/OCR remain active in raw literal mode unless disabled
+        assert pronunciation.split_char_mode("w", "gul16k") == [(False, "dabılyu")]
+        assert pronunciation.split_char_mode("q", "gul16k") == [(False, "kyu")]
+        assert pronunciation.split_char_mode("x", "gul16k") == [(False, "iks")]
+        assert pronunciation.split_char_mode("www", "gul16k") == [(False, "dabılyu dabılyu dabılyu")]
+        assert pronunciation.apply_pronunciation("NVDA nvda OCR ocr NVDA'da OCR'de", "gul16k") == (
+            "ne ve de a ne ve de a o ce re o ce re ne ve de a'da o ce re'de"
+        )
+        assert pronunciation.apply_pronunciation("w q x ww www wwww", "gul16k") == (
+            "dabılyu kyu iks dabılyu dabılyu dabılyu dabılyu dabılyu dabılyu dabılyu dabılyu dabılyu"
+        )
+        pronunciation.set_word_disabled("w", True)
+        pronunciation.set_word_disabled("nvda", True)
+        pronunciation.set_word_disabled("ocr", True)
         assert pronunciation.split_char_mode("w", "gul16k") == [(True, "w")]
+        assert pronunciation.apply_pronunciation("NVDA ocr w", "gul16k") == "NVDA ocr w"
+        pronunciation.set_word_disabled("w", False)
+        pronunciation.set_word_disabled("nvda", False)
+        pronunciation.set_word_disabled("ocr", False)
+        # Single Turkish consonant after vowel + apostrophe separated strictly in raw literal mode
+        assert pronunciation.apply_for_engine("Hoca'm Hoca’m lugati't-türk lugati't–türk Atabetü'l-Hakayık", "gul16k") == (
+            "Hoca m Hoca m lugati t türk lugati t türk Atabetü l Hakayık"
+        )
+        assert pronunciation.apply_for_engine("Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i don't", "gul16k") == (
+            "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i don't"
+        )
         # Circumflex Turkish vowels announced in char mode & standalone (even in raw literal mode), words untouched
         assert pronunciation.split_char_mode("â", "gul16k") == [(False, "düzeltme işaretli a")]
         assert pronunciation.split_char_mode("Î", "gul16k") == [(False, "düzeltme işaretli i")]
@@ -817,17 +908,25 @@ def test_engine_and_synthdriver():
         ]
         assert pronunciation.split_for_engine("bok 5000 o o", "gul16k") == ["bok 5000 o o"]
         assert pronunciation.split_for_engine("", "gul16k") == []
-        # Gül acoustic fixes still apply in raw literal mode unless explicitly disabled
-        assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete", "gul16k") == "par dösüye iz liyorum ga zete"
+        # Gül 16 kHz family acoustic fixes still apply in raw literal mode unless explicitly disabled
+        for gfam in ("gul16k", "klasik_gul", "gul_plus"):
+            assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete gazeteler", gfam) == (
+                "par dösüye iz liyorum gaze te gazeteler"
+            )
+        assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete", "gul_premium") == "pardösüye izliyorum gazete"
         liveDictionary.set_raw_literal_mode(False)
-        # Dict OFF (without raw literal mode) also splits consecutive o/O
+        # Dict OFF (without raw literal mode) splits consecutive o/O, keeps always-on NVDA/OCR/w/q/x,
+        # and does NOT separate vowel+apostrophe+single-consonant
         liveDictionary.set_dict_enabled(False)
         pronunciation.invalidate_cache()
         assert pronunciation.split_for_engine("facebook", "gul16k") == ["facebo", "ok"]
+        assert pronunciation.apply_pronunciation("NVDA ocr w q x", "gul16k") == "ne ve de a o ce re dabılyu kyu iks"
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk", "gul16k") == "Hoca'm lugati't-türk"
         liveDictionary.set_dict_enabled(True)
         pronunciation.invalidate_cache()
-        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo')
+        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo', no apostrophe split)
         assert pronunciation.split_for_engine("kooperatif", "gul16k") == ["kooperatif"]
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk", "gul16k") == "Hoca'm lugati't-türk"
         assert liveDictionary.is_auto_save_export_by_filename() is False
         liveDictionary.set_auto_save_export_by_filename(True)
         assert liveDictionary.is_auto_save_export_by_filename() is True
@@ -1094,6 +1193,11 @@ def _run_audio_export_tests(td: pathlib.Path, voice_id: str) -> None:
     liveDictionary.set_raw_literal_mode(False)
     pronunciation.invalidate_cache()
     assert wav_norm.read_bytes() != wav_raw.read_bytes(), "Export should honor dictionary / raw literal mode!"
+
+    # Volume boost inside export must produce louder, distinct WAV audio
+    wav_boost = out_dir / "tbmm_boost.wav"
+    audioExport.export_paragraphs_to_audio(voice_id, ["YouTube"], str(wav_boost), fmt="wav", volume_boost=True, pause_ms=0)
+    assert wav_boost.read_bytes() != wav_norm.read_bytes(), "Export should honor volume_boost!"
 
     # MP3 export via Windows Media Foundation (64 & 128 kbps)
     assert audioExport.is_mp3_available(), "Windows Media Foundation MP3 encoder not available on test machine"

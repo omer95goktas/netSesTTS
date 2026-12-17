@@ -12,6 +12,7 @@ from typing import Any, List, Optional, Tuple
 import addonHandler
 import config
 import nvwave
+from autoSettingsUtils.driverSetting import BooleanDriverSetting
 from logHandler import log
 from speech.commands import (
 	BreakCommand,
@@ -81,8 +82,16 @@ class _SynthWorker(threading.Thread):
 		self._load_error: Optional[Exception] = None
 		self._ready_event = threading.Event()
 
-	def enqueue_speak(self, gen: int, voice_path: str, fragments: List[netokur_engine.FragmentSpec], rate_step: int, volume: int) -> None:
-		self._queue.put(("speak", (gen, voice_path, fragments, rate_step, volume)))
+	def enqueue_speak(
+		self,
+		gen: int,
+		voice_path: str,
+		fragments: List[netokur_engine.FragmentSpec],
+		rate_step: int,
+		volume: int,
+		volume_boost: bool = False,
+	) -> None:
+		self._queue.put(("speak", (gen, voice_path, fragments, rate_step, volume, bool(volume_boost))))
 
 	def enqueue_load(self, voice_path: str) -> None:
 		self._queue.put(("load", voice_path))
@@ -149,6 +158,7 @@ class _SynthWorker(threading.Thread):
 		fragments: List[netokur_engine.FragmentSpec],
 		rate_step: int,
 		volume: int,
+		volume_boost: bool = False,
 	) -> None:
 		driver = self._driver
 		if driver._is_cancelled(gen):
@@ -182,6 +192,8 @@ class _SynthWorker(threading.Thread):
 		def on_audio(pcm_bytes: bytes) -> None:
 			if driver._is_cancelled(gen):
 				return
+			if volume_boost:
+				pcm_bytes = netokur_engine.apply_volume_boost(pcm_bytes)
 			pending.extend(pcm_bytes)
 			if len(pending) >= flush_threshold:
 				flush_pending()
@@ -243,6 +255,13 @@ class SynthDriver(BaseSynthDriver):
 		BaseSynthDriver.RateBoostSetting(),
 		BaseSynthDriver.PitchSetting(),
 		BaseSynthDriver.VolumeSetting(),
+		BooleanDriverSetting(
+			"volumeBoost",
+			# Translators: Checkbox enabling optional soft-limited volume boost in Speech settings and the synth settings ring.
+			_("Volu&me boost"),
+			availableInSettingsRing=True,
+			defaultVal=False,
+		),
 	)
 	supportedCommands = {
 		IndexCommand,
@@ -284,6 +303,7 @@ class SynthDriver(BaseSynthDriver):
 		self._rateBoost: bool = False
 		self._pitch: int = 50
 		self._volume: int = 100
+		self._volumeBoost: bool = False
 
 		self._genLock = threading.Lock()
 		self._utteranceGen: int = 0
@@ -378,6 +398,12 @@ class SynthDriver(BaseSynthDriver):
 	def _set_volume(self, value: int) -> None:
 		self._volume = max(0, min(100, int(value)))
 
+	def _get_volumeBoost(self) -> bool:
+		return self._volumeBoost
+
+	def _set_volumeBoost(self, enable: bool) -> None:
+		self._volumeBoost = bool(enable)
+
 	def speak(self, speechSequence) -> None:
 		installed = voiceCatalog.get_installed_voices()
 		if not installed:
@@ -389,6 +415,7 @@ class SynthDriver(BaseSynthDriver):
 		base_rate_step = _ratePercentToStep(self._rate, self._rateBoost)
 		base_pitch_step = _pitchPercentToStep(self._pitch)
 		base_volume = self._volume
+		base_volume_boost = self._volumeBoost
 
 		cur_rate_adj = 0
 		cur_pitch_step = base_pitch_step
@@ -483,7 +510,7 @@ class SynthDriver(BaseSynthDriver):
 		with self._genLock:
 			gen = self._utteranceGen
 
-		self._worker.enqueue_speak(gen, voice_path, fragments, base_rate_step, base_volume)
+		self._worker.enqueue_speak(gen, voice_path, fragments, base_rate_step, base_volume, base_volume_boost)
 
 	def cancel(self) -> None:
 		with self._genLock:

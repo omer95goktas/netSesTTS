@@ -4,16 +4,66 @@
 
 from __future__ import annotations
 
+import array
 import ctypes
 import ctypes.wintypes as wt
+import math
 import os
 import threading
 from dataclasses import dataclass
-from typing import Callable, Optional, Sequence
+from typing import Callable, Optional, Sequence, Tuple
 
 SAMPLE_RATE = 16000
 BITS_PER_SAMPLE = 16
 CHANNELS = 1
+
+# Optional soft-limited PCM volume boost (+6.85 dB linear gain with smooth tanh knee).
+# Linear up to _BOOST_KNEE so normal speech has zero harmonic distortion; peaks gently
+# compress below _BOOST_CEIL so louder voices never hard-clip or crackle.
+VOLUME_BOOST_GAIN = 2.2
+_BOOST_KNEE = 0.72
+_BOOST_CEIL = 0.988
+_BOOST_LUT_LOCK = threading.Lock()
+_BOOST_LUT: Optional[Tuple[int, ...]] = None
+
+
+def _get_volume_boost_lut() -> Tuple[int, ...]:
+	global _BOOST_LUT
+	lut = _BOOST_LUT
+	if lut is not None:
+		return lut
+	with _BOOST_LUT_LOCK:
+		if _BOOST_LUT is not None:
+			return _BOOST_LUT
+		table = [0] * 65536
+		scale = 32767.0
+		head = _BOOST_CEIL - _BOOST_KNEE
+		for s in range(-32768, 32768):
+			y = (s / scale) * VOLUME_BOOST_GAIN
+			ay = abs(y)
+			if ay > _BOOST_KNEE:
+				ay = _BOOST_KNEE + head * math.tanh((ay - _BOOST_KNEE) / head)
+				y = ay if y >= 0.0 else -ay
+			out = int(round(y * scale))
+			if out > 32767:
+				out = 32767
+			elif out < -32768:
+				out = -32768
+			table[s & 0xFFFF] = out
+		_BOOST_LUT = tuple(table)
+		return _BOOST_LUT
+
+
+def apply_volume_boost(pcm_bytes: bytes) -> bytes:
+	"""Apply optional soft-limited volume boost to little-endian 16-bit mono PCM bytes."""
+	n = len(pcm_bytes)
+	if n < 2:
+		return pcm_bytes
+	even = n & ~1
+	samples = array.array("h")
+	samples.frombytes(pcm_bytes[:even] if even != n else pcm_bytes)
+	lut = _get_volume_boost_lut()
+	return array.array("h", map(lut.__getitem__, samples)).tobytes()
 
 # SAPI5 fragment action constants
 SPVA_Speak = 0

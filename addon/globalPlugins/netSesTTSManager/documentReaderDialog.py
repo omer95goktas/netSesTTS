@@ -53,8 +53,8 @@ def _get_output_device():
 		return nvwave.WAVE_MAPPER
 
 
-def _get_initial_speech_settings(installed_ids: Sequence[str]) -> Tuple[str, int, bool, int, int]:
-	"""Read voice/rate/rateBoost/pitch/volume from active Net Ses TTS synth if available."""
+def _get_initial_speech_settings(installed_ids: Sequence[str]) -> Tuple[str, int, bool, int, int, bool]:
+	"""Read voice/rate/rateBoost/pitch/volume/volumeBoost from active Net Ses TTS synth if available."""
 	default_vid = installed_ids[0] if installed_ids else ""
 	try:
 		import synthDriverHandler
@@ -68,10 +68,11 @@ def _get_initial_speech_settings(installed_ids: Sequence[str]) -> Tuple[str, int
 			rate_boost = bool(getattr(synth, "rateBoost", False))
 			pitch = max(0, min(100, int(getattr(synth, "pitch", 50))))
 			volume = max(0, min(100, int(getattr(synth, "volume", 100))))
-			return vid, rate, rate_boost, pitch, volume
+			volume_boost = bool(getattr(synth, "volumeBoost", False))
+			return vid, rate, rate_boost, pitch, volume, volume_boost
 	except Exception:
 		pass
-	return default_vid, 50, False, 50, 100
+	return default_vid, 50, False, 50, 100, False
 
 
 def _cancel_nvda_speech() -> None:
@@ -343,12 +344,13 @@ class DocumentReaderDialog(wx.Dialog):
 
 		self._installed_voices: Dict[str, Dict[str, str]] = voiceCatalog.get_installed_voices()
 		self._voice_ids: List[str] = list(self._installed_voices.keys())
-		init_vid, init_rate, init_boost, init_pitch, init_vol = _get_initial_speech_settings(self._voice_ids)
+		init_vid, init_rate, init_boost, init_pitch, init_vol, init_vol_boost = _get_initial_speech_settings(self._voice_ids)
 
 		self._speech_rate = init_rate
 		self._speech_rate_boost = init_boost
 		self._speech_pitch = init_pitch
 		self._speech_volume = init_vol
+		self._speech_volume_boost = init_vol_boost
 
 		self._last_export_fmt = "mp3"
 		self._last_export_bitrate = 64
@@ -379,7 +381,7 @@ class DocumentReaderDialog(wx.Dialog):
 		self._export_cancel = threading.Event()
 		self._last_progress_ui_ts = 0.0
 
-		self._build_ui(init_vid, init_rate, init_boost, init_pitch)
+		self._build_ui(init_vid, init_rate, init_boost, init_pitch, init_vol_boost)
 		self._bind_events()
 		self._update_controls()
 
@@ -409,7 +411,14 @@ class DocumentReaderDialog(wx.Dialog):
 		except RuntimeError:
 			return False
 
-	def _build_ui(self, init_vid: str, init_rate: int, init_boost: bool, init_pitch: int) -> None:
+	def _build_ui(
+		self,
+		init_vid: str,
+		init_rate: int,
+		init_boost: bool,
+		init_pitch: int,
+		init_vol_boost: bool = False,
+	) -> None:
 		root = wx.BoxSizer(wx.VERTICAL)
 
 		# Row 1: File & chapter controls
@@ -461,7 +470,12 @@ class DocumentReaderDialog(wx.Dialog):
 		pitch_lbl = wx.StaticText(self, label=_("&Pitch:"))
 		speech_row.Add(pitch_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT | wx.BOTTOM, 4)
 		self._pitch_spin = wx.SpinCtrl(self, min=0, max=100, initial=init_pitch, size=(68, -1))
-		speech_row.Add(self._pitch_spin, 0, wx.ALIGN_CENTER_VERTICAL | wx.BOTTOM, 6)
+		speech_row.Add(self._pitch_spin, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT | wx.BOTTOM, 12)
+
+		# Translators: Checkbox enabling optional soft-limited volume boost in the Document Reader.
+		self._volume_boost_cb = wx.CheckBox(self, label=_("Volu&me boost"))
+		self._volume_boost_cb.SetValue(init_vol_boost)
+		speech_row.Add(self._volume_boost_cb, 0, wx.ALIGN_CENTER_VERTICAL | wx.BOTTOM, 6)
 		root.Add(speech_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
 		# Row 3: Multiline document text area
@@ -526,6 +540,7 @@ class DocumentReaderDialog(wx.Dialog):
 		self._rate_boost_cb.Bind(wx.EVT_CHECKBOX, self._on_speech_param_changed)
 		self._pitch_spin.Bind(wx.EVT_SPINCTRL, self._on_speech_param_changed)
 		self._pitch_spin.Bind(wx.EVT_TEXT, self._on_speech_param_changed)
+		self._volume_boost_cb.Bind(wx.EVT_CHECKBOX, self._on_speech_param_changed)
 
 		self._text_ctrl.Bind(wx.EVT_TEXT, self._on_text_changed)
 
@@ -613,6 +628,7 @@ class DocumentReaderDialog(wx.Dialog):
 		self._safe_enable(self._rate_spin, not busy, fallback=fallback)
 		self._safe_enable(self._rate_boost_cb, not busy, fallback=fallback)
 		self._safe_enable(self._pitch_spin, not busy, fallback=fallback)
+		self._safe_enable(self._volume_boost_cb, not busy, fallback=fallback)
 
 		if self._playing and not self._paused:
 			# Translators: Button label to pause active document playback.
@@ -641,6 +657,7 @@ class DocumentReaderDialog(wx.Dialog):
 		except Exception:
 			pass
 		self._speech_rate_boost = bool(self._rate_boost_cb.GetValue())
+		self._speech_volume_boost = bool(self._volume_boost_cb.GetValue())
 
 	def _on_text_changed(self, evt: wx.CommandEvent) -> None:
 		if self._ignore_text_events or self._large_doc_mode:
@@ -1107,12 +1124,16 @@ class DocumentReaderDialog(wx.Dialog):
 				if pause_ev.is_set():
 					player.pause(True)
 
+			para_boost = [False]
+
 			def _on_audio(pcm: bytes) -> None:
 				while pause_ev.is_set() and not cancel_ev.is_set():
 					time.sleep(0.04)
 				if cancel_ev.is_set() or not pcm:
 					return
 				try:
+					if para_boost[0]:
+						pcm = engine.apply_volume_boost(pcm)
 					player.feed(pcm)
 				except Exception:
 					cancel_ev.set()
@@ -1138,6 +1159,7 @@ class DocumentReaderDialog(wx.Dialog):
 					rate_step = audioExport.rate_percent_to_step(self._speech_rate, self._speech_rate_boost)
 					pitch_step = audioExport.pitch_percent_to_step(self._speech_pitch)
 					vol = self._speech_volume
+					para_boost[0] = bool(self._speech_volume_boost)
 					frags = [
 						engine.FragmentSpec(
 							action=engine.SPVA_Speak,
@@ -1393,6 +1415,7 @@ class DocumentReaderDialog(wx.Dialog):
 		rate_boost = self._speech_rate_boost
 		pitch = self._speech_pitch
 		volume = self._speech_volume
+		volume_boost = self._speech_volume_boost
 		cancel_ev = self._export_cancel
 
 		def _progress_cb(done: int, total: int, elapsed: float, eta: float) -> None:
@@ -1414,6 +1437,7 @@ class DocumentReaderDialog(wx.Dialog):
 					rate_boost=rate_boost,
 					pitch=pitch,
 					volume=volume,
+					volume_boost=volume_boost,
 					pause_ms=pause_ms,
 					progress_cb=_progress_cb,
 					cancel_event=cancel_ev,

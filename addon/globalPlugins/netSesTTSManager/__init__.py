@@ -30,6 +30,28 @@ from .voiceManagerDialog import show_voice_manager
 
 addonHandler.initTranslation()
 
+def _open_doc_page(filename: str) -> None:
+	addon_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	lang = "en"
+	try:
+		import languageHandler
+
+		if (languageHandler.getLanguage() or "").lower().startswith("tr"):
+			lang = "tr"
+	except Exception:
+		pass
+	doc_path = os.path.join(addon_root, "doc", lang, filename)
+	if not os.path.isfile(doc_path):
+		doc_path = os.path.join(addon_root, "doc", "en", filename)
+	if os.path.isfile(doc_path):
+		try:
+			os.startfile(doc_path)
+		except Exception:
+			import webbrowser
+
+			webbrowser.open(f"file:///{doc_path.replace(os.sep, '/')}")
+
+
 _AUTO_UPDATE_DELAY_MS = 12000
 
 
@@ -203,25 +225,7 @@ class NetSesTTSSettingsPanel(SettingsPanel):
 			subprocess.Popen(["explorer", folder])
 
 	def _on_open_license(self, evt: wx.CommandEvent) -> None:
-		addon_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-		lang = "en"
-		try:
-			import languageHandler
-
-			if (languageHandler.getLanguage() or "").lower().startswith("tr"):
-				lang = "tr"
-		except Exception:
-			pass
-		lic_path = os.path.join(addon_root, "doc", lang, "license.html")
-		if not os.path.isfile(lic_path):
-			lic_path = os.path.join(addon_root, "doc", "en", "license.html")
-		if os.path.isfile(lic_path):
-			try:
-				os.startfile(lic_path)
-			except Exception:
-				import webbrowser
-
-				webbrowser.open(f"file:///{lic_path.replace(os.sep, '/')}")
+		_open_doc_page("license.html")
 
 	def onSave(self) -> None:
 		liveDictionary.set_raw_literal_mode(bool(self._raw_literal_cb.GetValue()))
@@ -242,6 +246,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._tools_item = None
 		self._dict_tools_item = None
 		self._reader_tools_item = None
+		self._feedback_tools_item = None
 		self._auto_update_timer: Optional[wx.CallLater] = None
 		self._terminated = False
 		self._secure = bool(getattr(getattr(globalVars, "appArgs", None), "secure", False))
@@ -273,6 +278,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				_("Read documents aloud and export text to WAV or MP3"),
 			)
 			gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._on_open_document_reader, self._reader_tools_item)
+
+			self._submenu.AppendSeparator()
+			# Translators: Submenu entry under Tools -> Net Ses TTS for opening the feedback page.
+			self._feedback_tools_item = self._submenu.Append(
+				wx.ID_ANY,
+				_("Send &Feedback..."),
+				_("Report bugs, feature requests, or pronunciation issues"),
+			)
+			gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._on_open_feedback, self._feedback_tools_item)
 
 			# Translators: Submenu title added to NVDA's Tools menu.
 			self._submenu_item = tools_menu.AppendSubMenu(self._submenu, _("&Net Ses TTS"))
@@ -310,6 +324,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _on_open_document_reader(self, evt: wx.CommandEvent) -> None:
 		show_document_reader()
+
+	def _on_open_feedback(self, evt: wx.CommandEvent) -> None:
+		if not self._secure:
+			_open_doc_page("feedback.html")
 
 	@script(
 		# Translators: Description of the gesture to open the Net Ses TTS Voice Manager.
@@ -360,6 +378,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				tools_menu.Remove(self._submenu_item)
 				self._submenu_item = None
 			self._submenu = None
+			self._feedback_tools_item = None
 			self._reader_tools_item = None
 			self._dict_tools_item = None
 			self._tools_item = None

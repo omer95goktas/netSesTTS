@@ -613,3 +613,12 @@ msgstr "Dosya &adıyla otomatik kaydet (belgenin bulunduğu klasöre)"
 
 msgid "'{name}' already exists in this folder. Overwrite it?"
 msgstr "Bu klasörde '{name}' dosyası zaten var. Üzerine yazmak ister misiniz?"
+
+msgid "Volu&me boost"
+msgstr "Ses kazan&cı"
+
+msgid "Send &Feedback..."
+msgstr "&Geri Bildirim Gönder..."
+
+msgid "Report bugs, feature requests, or pronunciation issues"
+msgstr "Hata, özellik isteği veya telaffuz sorunu bildirin"

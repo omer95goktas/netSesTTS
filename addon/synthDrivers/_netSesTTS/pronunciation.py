@@ -135,17 +135,38 @@ _ENGINE_RAW_ABBREV_RE = re.compile(
 	re.IGNORECASE | re.UNICODE,
 )
 
-# Acoustic diphone-selection fixes specific to Sestek Gül 16 kHz (gul16k.spd).
+# Acoustic diphone-selection fixes for the 16 kHz Sestek Gül voice family.
 # Visible and disableable in Dictionary Manager; active even in raw literal mode unless disabled.
+# Note: gul_premium (HD 3.0) already reads gazete, izliyorum, and kipini cleanly without splitting.
+_GUL_FAMILY_VOICE_IDS = frozenset({"gul16k", "klasik_gul", "gul_plus"})
 _GUL_ACOUSTIC_VOICE_ID = "gul16k"
-_GUL_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
+_GUL_FAMILY_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
 	"pardösü": ("pardösü", "par dösü"),
 	"izliyorum": ("izliyorum", "iz liyorum"),
-	"gazete": ("gazete", "ga zete"),
+	"gazete": ("gazete", "gaze te"),
+}
+_GUL16K_ONLY_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
+	"kipini": ("kipini", "ki pini"),
+}
+_GUL_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
+	**_GUL_FAMILY_ACOUSTIC_DEFAULTS,
+	**_GUL16K_ONLY_ACOUSTIC_DEFAULTS,
 }
 _GUL_PARDOSU_RE = re.compile(r"(?<![^\W\d_])[pP][aA][rR][dD][öÖ][sS][üÜ]", re.UNICODE)
 _GUL_IZLIYORUM_RE = re.compile(r"(?<![^\W\d_])[iİI][zZ][lL][iİ][yY][oO][rR][uU][mM](?![^\W\d_])", re.UNICODE)
 _GUL_GAZETE_RE = re.compile(r"(?<![^\W\d_])[gG][aA][zZ][eE][tT][eE](?![^\W\d_])", re.UNICODE)
+_GUL_KIPINI_RE = re.compile(r"(?<![^\W\d_])[kK][iİ][pP][iİ]", re.UNICODE)
+
+# Core single-letter names and Turkish-spelled acronyms kept active across all voices and modes
+# (including dictionary-off and raw literal mode) unless explicitly disabled or overridden in
+# Dictionary Manager. Avoids NetOkurTts.dll's raw fallbacks ("çift ve", "kü", "nvda", "ocır").
+_ALWAYS_ON_WORDS: Dict[str, Tuple[str, str]] = {
+	"w": ("w", "dabılyu"),
+	"q": ("q", "kyu"),
+	"x": ("x", "iks"),
+	"nvda": ("NVDA", "ne ve de a"),
+	"ocr": ("OCR", "o ce re"),
+}
 
 # Turkish circumflex vowels: NetOkurTts.dll's LetterNameOf/Phonemize otherwise reads them
 # identically to plain a/i/u. Announced as "düzeltme işaretli a/i/u" in character mode and
@@ -162,6 +183,14 @@ _STANDALONE_CIRCUMFLEX_RE = re.compile(r"(?<![^\W\d_])([âÂîÎûÛ])(?![^\W\d_
 # or raw literal mode is active, so voices with very short 'oo' transitions clearly articulate
 # both 'o' vowels without inserting extra silence).
 _DOUBLE_O_BOUNDARY_RE = re.compile(r"(?<=[oO])(?=[oO])")
+# Strictly in raw literal mode: separate an isolated single Turkish consonant after an apostrophe
+# following a vowel (e.g. "Hoca'm" -> "Hoca m", "lugati't-türk" -> "lugati t türk",
+# "Atabetü'l-Hakayık" -> "Atabetü l Hakayık"). Multi-letter suffixes ("Ankara'da", "Türkiye'nin",
+# "NVDA'da") and consonant-preceded apostrophes ("Ahmet'i", "Ömer'i", "don't") stay untouched.
+_RAW_APOSTROPHE_SINGLE_CONS_RE = re.compile(
+	r"(?<=[aeıioöuüâîûAEIİOÖUÜÂÎÛ])['’]([bcçdfgğhjklmnprsştvyzBCÇDFGĞHJKLMNPRSŞTVYZ])(?![^\W\d_])([-–]?)",
+	re.UNICODE,
+)
 
 # Turkish/English safe lowercasing (avoids Python's "İ".lower() -> "i\u0307" 2-char quirk).
 _LOWER_TRANS = str.maketrans(
@@ -705,7 +734,9 @@ class PronunciationProcessor:
 			if "izliyorum" in self._gul_acoustic_fixes:
 				out = _GUL_IZLIYORUM_RE.sub("iz liyorum", out)
 			if "gazete" in self._gul_acoustic_fixes:
-				out = _GUL_GAZETE_RE.sub("ga zete", out)
+				out = _GUL_GAZETE_RE.sub("gaze te", out)
+			if "kipini" in self._gul_acoustic_fixes:
+				out = _GUL_KIPINI_RE.sub("ki pi", out)
 		return out
 
 	def prepare_for_engine(self, text: str) -> str:
@@ -714,6 +745,11 @@ class PronunciationProcessor:
 		if not out:
 			return out
 		if self._raw_literal_mode:
+			if "'" in out or "’" in out:
+				out = _RAW_APOSTROPHE_SINGLE_CONS_RE.sub(
+					lambda m: f" {m.group(1)} " if m.group(2) else f" {m.group(1)}",
+					out,
+				)
 			if any("0" <= ch <= "9" for ch in out):
 				out = _ENGINE_UNIT_NEUTRALIZE_RE.sub(lambda m: f"{m.group(1)} \u200b{m.group(2)}", out)
 			out = _sub_with_trans(_ENGINE_RAW_ABBREV_RE, _TR_LOWER_I_TRANS, out, _replace_raw_abbrev)
@@ -796,6 +832,9 @@ def _collect_default_canonical(voice_id: Optional[str]) -> Tuple[Dict[str, Tuple
 	for norm, spoken in _CIRCUMFLEX_LETTER_NAMES.items():
 		if norm not in canonical:
 			_put(norm, spoken, SOURCE_BUILTIN, False)
+	for norm, (disp, spoken) in _ALWAYS_ON_WORDS.items():
+		if norm not in canonical:
+			_put(disp, spoken, SOURCE_BUILTIN, False)
 
 	# 2. Common NVDA live dictionary
 	common = liveDictionary.load_cached_dict(liveDictionary.COMMON_DICT_ID)
@@ -814,8 +853,12 @@ def _collect_default_canonical(voice_id: Optional[str]) -> Tuple[Dict[str, Tuple
 				_put(k, v, SOURCE_LIVE, False)
 			for k, v in (vdict.get("phrases") or {}).items():
 				_put(k, v, SOURCE_LIVE, True)
+		if vid in _GUL_FAMILY_VOICE_IDS:
+			for norm, (disp, spoken) in _GUL_FAMILY_ACOUSTIC_DEFAULTS.items():
+				if norm not in canonical:
+					_put(disp, spoken, SOURCE_BUILTIN, False)
 		if vid == _GUL_ACOUSTIC_VOICE_ID:
-			for norm, (disp, spoken) in _GUL_ACOUSTIC_DEFAULTS.items():
+			for norm, (disp, spoken) in _GUL16K_ONLY_ACOUSTIC_DEFAULTS.items():
 				if norm not in canonical:
 					_put(disp, spoken, SOURCE_BUILTIN, False)
 
@@ -874,6 +917,12 @@ def _build_processor(voice_id: Optional[str]) -> PronunciationProcessor:
 			if al not in disabled and al not in user_entries:
 				flat[al] = spoken
 
+	# Keep core letter names (w/q/x) and Turkish-spelled acronyms (NVDA/OCR) active even when
+	# default dictionaries are off or raw literal mode is enabled, unless disabled/overridden.
+	for norm, (_disp, spoken) in _ALWAYS_ON_WORDS.items():
+		if norm not in disabled and norm not in user_entries and norm not in flat:
+			flat[norm] = spoken
+
 	# Protect disabled multi-word/special entries (e.g. NVDA-split "you tube" from "YouTube")
 	# with a passthrough guard so sub-word rules like "you" -> "yu" never rewrite them.
 	for dk in disabled:
@@ -884,9 +933,14 @@ def _build_processor(voice_id: Optional[str]) -> PronunciationProcessor:
 	# Note: disabling standalone "w" ("dabılyu") should still keep "100 w" -> "100 vat" (native NetOkur behavior).
 	apply_dot_com = use_defaults and ".com" not in disabled and "com" not in disabled
 	disabled_units = {u for u in disabled if u in _DIGIT_UNITS and u != "w"}
+	vid = (voice_id or "").strip().lower()
 	gul_fixes: Set[str] = set()
-	if (voice_id or "").strip().lower() == _GUL_ACOUSTIC_VOICE_ID:
-		for key in _GUL_ACOUSTIC_DEFAULTS:
+	if vid in _GUL_FAMILY_VOICE_IDS:
+		for key in _GUL_FAMILY_ACOUSTIC_DEFAULTS:
+			if key not in disabled and key not in user_entries:
+				gul_fixes.add(key)
+	if vid == _GUL_ACOUSTIC_VOICE_ID:
+		for key in _GUL16K_ONLY_ACOUSTIC_DEFAULTS:
 			if key not in disabled and key not in user_entries:
 				gul_fixes.add(key)
 	circumflex_active = {
