@@ -307,10 +307,23 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		if not liveDictionary.should_auto_update():
 			return
+		full_sync = liveDictionary.is_auto_update_due()
+		missing = [] if full_sync else liveDictionary.get_missing_installed_dict_ids()
+		if not full_sync and not missing:
+			return
 
 		def _worker() -> None:
 			try:
-				liveDictionary.sync_dictionaries()
+				if full_sync:
+					liveDictionary.sync_dictionaries()
+				else:
+					need_common = liveDictionary.COMMON_DICT_ID in missing
+					missing_voices = [m for m in missing if m != liveDictionary.COMMON_DICT_ID]
+					liveDictionary.sync_dictionaries(
+						voice_ids=missing_voices,
+						include_common=need_common,
+						update_timestamp=False,
+					)
 			except Exception:
 				log.debugWarning("Net Ses TTS: Silent dictionary auto-update failed", exc_info=True)
 

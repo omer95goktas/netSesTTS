@@ -183,13 +183,63 @@ _STANDALONE_CIRCUMFLEX_RE = re.compile(r"(?<![^\W\d_])([âÂîÎûÛ])(?![^\W\d_
 # or raw literal mode is active, so voices with very short 'oo' transitions clearly articulate
 # both 'o' vowels without inserting extra silence).
 _DOUBLE_O_BOUNDARY_RE = re.compile(r"(?<=[oO])(?=[oO])")
-# Strictly in raw literal mode: separate an isolated single Turkish consonant after an apostrophe
-# following a vowel (e.g. "Hoca'm" -> "Hoca m", "lugati't-türk" -> "lugati t türk",
-# "Atabetü'l-Hakayık" -> "Atabetü l Hakayık"). Multi-letter suffixes ("Ankara'da", "Türkiye'nin",
-# "NVDA'da") and consonant-preceded apostrophes ("Ahmet'i", "Ömer'i", "don't") stay untouched.
-_RAW_APOSTROPHE_SINGLE_CONS_RE = re.compile(
-	r"(?<=[aeıioöuüâîûAEIİOÖUÜÂÎÛ])['’]([bcçdfgğhjklmnprsştvyzBCÇDFGĞHJKLMNPRSŞTVYZ])(?![^\W\d_])([-–]?)",
+# Strictly in raw literal mode: hyphen and apostrophe separation helpers.
+# Hyphens/dashes (-, –, —) strictly between two letters are converted to a space first because
+# NetOkurTts.dll strips them silently and glues adjacent words ("ev-de" == "evde",
+# "e-posta" == "eposta", "Ankara-İstanbul" == "Ankaraİstanbul"). Digit ranges ("10-20"),
+# negative numbers ("-5"), standalone dashes ("-Kur'an", "Kur'an-"), and mixed tokens ("UTF-8")
+# remain untouched.
+# Apostrophes:
+# 1. Single consonant after an apostrophe (following vowel OR consonant): "Hoca'm" -> "Hoca m",
+#    "lugati't-türk" -> "lugati t türk", "book's" -> "book s", "don't" -> "don t".
+# 2. Leading single letter before an apostrophe:
+#    - Single consonant uses '\u200b' ("N'olur" -> "N\u200bolur", "n'için" -> "n\u200biçin",
+#      "n'ola" -> "n\u200bola", "m'ola" -> "m\u200bola"), which triggers NetOkurTts.dll's short,
+#      unstressed letter-name reading so "N'olur" stays clearly distinct from both merged
+#      "Nolur" and spaced "Ne olur" across all speeds and voices.
+#    - Single vowel keeps a space ("o'clock" -> "o clock", "a'dan" -> "a dan") because '\u200b'
+#      after a vowel is either ignored or drops the vowel inside NetOkurTts.dll.
+# 3. Mid-word apostrophe: lowercase words always split consistently ("ab'da" -> "ab da",
+#    "ev'e" -> "ev e", "kel'im" -> "kel im"). Capitalized words preserve Turkish proper nouns +
+#    standard inflectional suffixes ("Ahmet'i", "Ömer'i", "Ali'ye", "Ankara'da", "Türkiye'nin",
+#    "Kur'an'da" -> "Kur an'da"), while still splitting non-suffix tails ("San'at") and known
+#    Ottoman/Arabic ayın/hemze pairs ("Kur'an", "Kıt'a", "Neş'e").
+_TR_CONS_LOWER = frozenset("bcçdfgğhjklmnprsştvyzqwx")
+_RAW_HYPHEN_RE = re.compile(
+	r"(?<=[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû])[-–—]+(?=[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû])",
 	re.UNICODE,
+)
+_RAW_APOS_WORD_RE = re.compile(
+	r"(?<![^\W\d_])([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:['’][A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)+)(?![^\W\d_])",
+	re.UNICODE,
+)
+_RAW_APOS_SPLIT_RE = re.compile(r"(['’])")
+# Known Ottoman/Arabic ayın/hemze pairs whose tail looks like a Turkish suffix or is commonly written with '.
+_RAW_APOS_MIDWORD_ALLOW = frozenset({
+	("kur", "an"), ("kur", "a"),
+	("kıt", "a"), ("neş", "e"), ("neş", "et"), ("def", "a"), ("def", "aten"),
+	("kat", "i"), ("kat", "iyen"), ("şer", "i"), ("şer", "iye"), ("şer", "an"),
+	("cüz", "i"), ("cüz", "iyat"), ("mer", "a"), ("mer", "i"), ("mer", "iyet"),
+	("tel", "in"), ("te", "min"), ("te", "sir"), ("te", "lif"), ("te", "kit"), ("te", "sis"), ("te", "vil"),
+	("ta", "lim"), ("ta", "dil"), ("ta", "yin"), ("ta", "mir"), ("ta", "un"), ("ta", "am"),
+	("san", "at"), ("sa", "at"), ("sa", "di"), ("ca", "iz"), ("da", "im"),
+	("mes", "ut"), ("mes", "ele"), ("mes", "ul"), ("cür", "et"), ("sür", "at"), ("vüs", "at"), ("bid", "at"),
+	("hey", "et"), ("mel", "un"), ("me", "lun"), ("meb", "us"), ("me", "mur"), ("me", "zun"), ("me", "yus"), ("me", "sul"), ("me", "al"), ("me", "va"),
+	("ma", "lum"), ("ma", "kul"), ("ma", "ruf"), ("ma", "zi"), ("ma", "sum"), ("ma", "zur"), ("ma", "na"), ("ma", "un"),
+	("ra", "na"), ("ref", "et"), ("ken", "an"), ("cüm", "a"), ("rük", "u"), ("ye", "is"), ("is", "af"), ("bi", "at"),
+	("cem", "iyet"), ("cem", "an"), ("tab", "iyet"), ("tab", "an"), ("mir", "at"), ("müş", "ir"), ("meş", "ale"), ("meş", "um"), ("la", "net"),
+	("rü", "ya"), ("ru", "ya"), ("su", "al"), ("fu", "at"), ("in", "am"), ("ih", "ya"),
+})
+# Fixed-slot (non-backtracking) Turkish inflectional suffix matcher for proper-noun protection.
+_TR_PROPER_SUFFIX_RE = re.compile(
+	r"^(?:"
+	r"(?:c[ıiuü](?:ğ[ıiuüae](?:m(?:[ıiuü]z)?|n(?:[ıiuü]z)?)?|k(?:l[ae]r)?))?"
+	r"(?:l[ıiuü]|s[ıiuü]z|l[ıiuü]k|l[ıiuü]ğ[ıiuüae])?"
+	r"(?:l[ae]r)?"
+	r"(?:[ıiuü]m[ıiuü]z|[ıiuü]n[ıiuü]z|m[ıiuü]z|n[ıiuü]z|[ıiuü]m|s[ıiuü]|n)?"
+	r"(?:n?[ıiuü]n|n?[dt][ae]n|n?[dt][ae]ki(?:l[ae]r)?(?:n?[ıiuü]n|n?[dt][ae]n|n?[dt][ae]|y?[ıiuüae])?|n?[dt][ae]|y?l[ae]|[cç][ae]|y?[ıiuüae]|ki(?:l[ae]r)?)?"
+	r"(?:[dt][ıiuü]r|y?m[ıiuü]ş|y?[dt][ıiuü](?:m|n|k|n[ıiuü]z)?|y?s[ae](?:m|n|k|n[ıiuü]z)?|y?ken|y?[ıiuü]m|y?[ıiuü]z|s[ıiuü]n(?:[ıiuü]z)?)?"
+	r")$"
 )
 
 # Turkish/English safe lowercasing (avoids Python's "İ".lower() -> "i\u0307" 2-char quirk).
@@ -223,6 +273,41 @@ _TR_LOWER_I_TRANS = str.maketrans(
 		**{chr(c): chr(c + 32) for c in range(ord("A"), ord("Z") + 1) if c != ord("I")},
 	}
 )
+
+
+def _normalize_raw_apostrophes(text: str) -> str:
+	"""Separate apostrophes in raw literal mode while keeping capitalized Turkish proper-noun suffixes intact."""
+
+	def _repl(match: re.Match) -> str:
+		tokens = _RAW_APOS_SPLIT_RE.split(match.group(1))
+		is_capitalized = bool(tokens[0]) and tokens[0][0].isupper()
+		out_parts = [tokens[0]]
+		for idx in range(0, len(tokens) - 2, 2):
+			left = tokens[idx]
+			sep = tokens[idx + 1]
+			right = tokens[idx + 2]
+			l_low = left.translate(_TR_LOWER_I_TRANS)
+			r_low = right.translate(_TR_LOWER_I_TRANS)
+			is_single_cons = len(r_low) == 1 and r_low in _TR_CONS_LOWER
+			is_leading_single = idx == 0 and len(l_low) == 1
+			is_midword_split = False
+			if not is_single_cons and not is_leading_single and len(l_low) >= 2 and len(r_low) >= 1:
+				if not is_capitalized:
+					is_midword_split = True
+				elif (l_low, r_low) in _RAW_APOS_MIDWORD_ALLOW:
+					is_midword_split = True
+				elif len(r_low) > 18 or not _TR_PROPER_SUFFIX_RE.match(r_low):
+					is_midword_split = True
+			if is_single_cons or is_midword_split:
+				out_parts.append(" ")
+			elif is_leading_single:
+				out_parts.append("\u200b" if l_low in _TR_CONS_LOWER else " ")
+			else:
+				out_parts.append(sep)
+			out_parts.append(right)
+		return "".join(out_parts)
+
+	return _RAW_APOS_WORD_RE.sub(_repl, text)
 
 
 @dataclass(frozen=True)
@@ -745,11 +830,10 @@ class PronunciationProcessor:
 		if not out:
 			return out
 		if self._raw_literal_mode:
+			if "-" in out or "–" in out or "—" in out:
+				out = _RAW_HYPHEN_RE.sub(" ", out)
 			if "'" in out or "’" in out:
-				out = _RAW_APOSTROPHE_SINGLE_CONS_RE.sub(
-					lambda m: f" {m.group(1)} " if m.group(2) else f" {m.group(1)}",
-					out,
-				)
+				out = _normalize_raw_apostrophes(out)
 			if any("0" <= ch <= "9" for ch in out):
 				out = _ENGINE_UNIT_NEUTRALIZE_RE.sub(lambda m: f"{m.group(1)} \u200b{m.group(2)}", out)
 			out = _sub_with_trans(_ENGINE_RAW_ABBREV_RE, _TR_LOWER_I_TRANS, out, _replace_raw_abbrev)

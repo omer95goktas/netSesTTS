@@ -15,7 +15,7 @@ import wx
 from gui import guiHelper
 from logHandler import log
 
-from synthDrivers._netSesTTS import voiceCatalog
+from synthDrivers._netSesTTS import liveDictionary, voiceCatalog
 
 addonHandler.initTranslation()
 
@@ -319,6 +319,7 @@ class VoiceManagerDialog(wx.Dialog):
 					progress_cb=_progress,
 					cancel_event=self._cancel_event,
 				)
+				self._start_voice_dict_sync(entry.id)
 				wx.CallAfter(self._on_task_finished, entry.name, None)
 			except voiceCatalog.DownloadCancelledError:
 				wx.CallAfter(self._on_task_cancelled, entry.name)
@@ -434,6 +435,32 @@ class VoiceManagerDialog(wx.Dialog):
 				wx.OK | wx.ICON_ERROR,
 				parent=self,
 			)
+
+	@staticmethod
+	def _start_voice_dict_sync(voice_id: str) -> None:
+		"""Fetch the newly installed voice's live dictionary in the background without waiting 24 hours."""
+		if (
+			liveDictionary.is_secure_desktop()
+			or liveDictionary.is_raw_literal_mode()
+			or not liveDictionary.is_dict_enabled()
+			or not liveDictionary.is_auto_update_enabled()
+		):
+			return
+
+		def _sync() -> None:
+			try:
+				need_common = liveDictionary.get_cached_version(liveDictionary.COMMON_DICT_ID) <= 0
+				need_voice = liveDictionary.get_cached_version(voice_id) <= 0
+				if need_common or need_voice:
+					liveDictionary.sync_dictionaries(
+						voice_ids=[voice_id] if need_voice else [],
+						include_common=need_common,
+						update_timestamp=False,
+					)
+			except Exception:
+				log.debugWarning("Net Ses TTS: Could not sync dictionary for voice %s", voice_id, exc_info=True)
+
+		threading.Thread(target=_sync, name="NetSesNewVoiceDictSync", daemon=True).start()
 
 	@staticmethod
 	def _notify_active_synth() -> None:

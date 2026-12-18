@@ -7,7 +7,7 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Yazar:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Sürüm:</strong> 1.0.2<br>
+<strong>Sürüm:</strong> 1.0.3<br>
 <strong>Uyumlu NVDA Sürümleri:</strong> 2024.1 – 2026.3+ (32-bit ve 64-bit)</p>
 
 <h2>Genel Bakış</h2>
@@ -52,6 +52,11 @@
 </ul>
 
 <h2>Sürüm Geçmişi</h2>
+<h3>Sürüm 1.0.3</h3>
+<ul>
+<li><strong>Yeni seslerde anında canlı sözlük ve <code>com</code> yedek kuralı:</strong> Ses Yöneticisi'nden yeni bir ses indirildiğinde 24 saatlik otomatik güncelleme süresini beklemeden o sesin canlı telaffuz sözlüğünün (ve eksikse ortak sözlüğün) arka planda hemen indirilmesini sağladım (otomatik güncelleme ayarına ve güvenli ekran korumasına uyar). NVDA açılışında da yüklü seslerden sözlüğü eksik olanlar hemen çekilir. Ayrıca yerleşik çevrimdışı yedek sözlüğe <code>com</code> &rarr; <code>kom</code> ve <code>Gmail</code> &rarr; <code>cimeyıl</code> ekledim; böylece canlı sözlük henüz inmemişken bile e-posta ve web adreslerindeki <code>com</code> doğru okunur.</li>
+<li><strong>Tam ham okumada genişletilen kesme işareti ve tire kuralları:</strong> Yalnızca <strong>Tam ham okuma</strong> modunda (normal mod etkilenmez): ünsüzden sonra gelen kesme işareti ve tek ünsüzleri de ayırdım (<code>book's</code> &rarr; <code>book s</code>, <code>don't</code> &rarr; <code>don t</code>, <code>it's</code> &rarr; <code>it s</code>); kelime başındaki tek ünsüz + kesme işaretini kısa ve vurgusuz bir geçişle ayırarak (<code>N'olur</code>, <code>n'için</code>, <code>n'ola</code>, <code>m'ola</code>) hem bitişik (<code>Nolur</code>) hem boşluklu (<code>Ne olur</code>) yazılıştan ayırt edilebilir hâle getirdim (<code>ı'm</code> &rarr; <code>ı m</code>, <code>I'm</code> &rarr; <code>I m</code>, <code>o'clock</code> &rarr; <code>o clock</code> boşlukla ayrılır); kelime ortasındaki kesme işaretlerini küçük harfli tüm ifadelerde (<code>ab'da</code> &rarr; <code>ab da</code>, <code>ev'e</code> &rarr; <code>ev e</code>) ve büyük harfli yaygın köksel kullanımlarda (<code>Kur'an</code> &rarr; <code>Kur an</code>, <code>Kur'an'da</code> &rarr; <code>Kur an'da</code>, <code>San'at</code> &rarr; <code>San at</code>, <code>Kıt'a</code> &rarr; <code>Kıt a</code>, <code>Neş'e</code> &rarr; <code>Neş e</code>) hafif boşlukla ayırdım; ayrıca iki harf arasında yer alan tire ve kısa/uzun çizgileri (<code>-</code>, <code>–</code>, <code>—</code>) motorun bitiştirmemesi için boşluğa çevirdim (<code>e-posta</code> &rarr; <code>e posta</code>, <code>b-planı</code> &rarr; <code>b planı</code>, <code>a-b-c</code> &rarr; <code>a b c</code>, <code>Ankara-İstanbul</code> &rarr; <code>Ankara İstanbul</code>, <code>ser-tâ-be-kadem</code> &rarr; <code>ser tâ be kadem</code>, <code>Kur'an-ı</code> &rarr; <code>Kur an ı</code>). Büyük harfle başlayan kişi, şehir, ülke, kurum adları, sayılar ve standart Türkçe çekim ekleri (<code>Ahmet'i</code>, <code>Ömer'i</code>, <code>Ali'ye</code>, <code>Ankara'da</code>, <code>Türkiye'nin</code>, <code>İstanbul'a</code>, <code>TBMM'nin</code>, <code>2026'da</code>) ile sayı aralıkları (<code>10-20</code>), eksi sayılar (<code>-5</code>) ve karma ifadeler (<code>16-bit</code>, <code>UTF-8</code>) korunur.</li>
+</ul>
 <h3>Sürüm 1.0.2</h3>
 <ul>
 <li><strong>İsteğe bağlı Ses Kazancı:</strong> NVDA Konuşma Ayarları'na, Sentezleyici Ayar Halkası'na ve Belge Okuyucu penceresine <strong>Hız artışı</strong> gibi isteğe bağlı (varsayılan kapalı) <strong>Ses kazancı</strong> (<code>Alt+C</code>) onay kutusunu ekledim. Açıldığında 16-bit PCM ses akışına yumuşak sınırlayıcılı <code>+6,8 dB</code> (<code>2,2x</code>) kazanç uygulayarak başta Gül olmak üzere daha kısık sesleri çatlama ve kırpma olmadan yükselttim (hem canlı konuşma/okumada hem WAV/MP3 dışa aktarmada geçerlidir).</li>

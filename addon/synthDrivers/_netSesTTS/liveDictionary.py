@@ -148,13 +148,37 @@ def set_last_check_timestamp(ts: float) -> None:
 		voiceCatalog.save_settings(settings)
 
 
+def get_missing_installed_dict_ids() -> List[str]:
+	"""Return cached-dictionary IDs (common + installed voices) missing from local cache."""
+	if is_secure_desktop():
+		return []
+	installed = list(voiceCatalog.get_installed_voices().keys())
+	if not installed:
+		return []
+	missing: List[str] = []
+	if get_cached_version(COMMON_DICT_ID) <= 0:
+		missing.append(COMMON_DICT_ID)
+	for vid in installed:
+		cleaned = (vid or "").strip().lower()
+		if cleaned and _SAFE_ID_RE.match(cleaned) and get_cached_version(cleaned) <= 0:
+			if cleaned not in missing:
+				missing.append(cleaned)
+	return missing
+
+
+def is_auto_update_due() -> bool:
+	elapsed = time.time() - get_last_check_timestamp()
+	return elapsed < 0 or elapsed >= AUTO_UPDATE_INTERVAL_SECONDS
+
+
 def should_auto_update() -> bool:
 	if is_secure_desktop():
 		return False
 	if is_raw_literal_mode() or not is_dict_enabled() or not is_auto_update_enabled():
 		return False
-	elapsed = time.time() - get_last_check_timestamp()
-	return elapsed < 0 or elapsed >= AUTO_UPDATE_INTERVAL_SECONDS
+	if is_auto_update_due():
+		return True
+	return bool(get_missing_installed_dict_ids())
 
 
 def _clean_string_map(raw_map: object) -> Dict[str, str]:
@@ -342,6 +366,7 @@ def sync_dictionaries(
 	base_url: Optional[str] = None,
 	include_common: bool = True,
 	timeout: float = 15.0,
+	update_timestamp: bool = True,
 ) -> List[DictSyncResult]:
 	"""Sync common and voice-specific NVDA live dictionaries into the local cache."""
 	if is_secure_desktop():
@@ -373,7 +398,7 @@ def sync_dictionaries(
 			if res.updated:
 				any_updated = True
 
-	if any_success:
+	if any_success and update_timestamp:
 		try:
 			set_last_check_timestamp(time.time())
 		except Exception:

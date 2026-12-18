@@ -874,13 +874,33 @@ def test_engine_and_synthdriver():
         pronunciation.set_word_disabled("w", False)
         pronunciation.set_word_disabled("nvda", False)
         pronunciation.set_word_disabled("ocr", False)
-        # Single Turkish consonant after vowel + apostrophe separated strictly in raw literal mode
+        # Apostrophe separation strictly in raw literal mode (single consonant, leading single letter, mid-word excl. proper nouns)
         assert pronunciation.apply_for_engine("Hoca'm Hoca’m lugati't-türk lugati't–türk Atabetü'l-Hakayık", "gul16k") == (
             "Hoca m Hoca m lugati t türk lugati t türk Atabetü l Hakayık"
         )
-        assert pronunciation.apply_for_engine("Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i don't", "gul16k") == (
-            "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i don't"
+        assert pronunciation.apply_for_engine("book's don't it's can't Jack's", "gul16k") == (
+            "book s don t it s can t Jack s"
         )
+        assert pronunciation.split_for_engine("book's", "gul16k") == ["bo", "ok s"]
+        assert pronunciation.apply_for_engine("N'olur n'için n'ola m'ola ı'm I'm o'clock a'dan n't", "gul16k") == (
+            "N\u200bolur n\u200biçin n\u200bola m\u200bola ı m I m o clock a dan n t"
+        )
+        assert pronunciation.apply_for_engine("Kur'an Kur'an'da Kur'an-ı Kerim San'at Kıt'a Neş'e Mes'ele", "gul16k") == (
+            "Kur an Kur an'da Kur an ı Kerim San at Kıt a Neş e Mes ele"
+        )
+        assert pronunciation.apply_for_engine(
+            "ab'da ev'e kel'im ka'sa kitap'ı ab'da-cd ab-cd'ef ab'cd-ef'gh -Kur'an Kur'an- kıt'a-i",
+            "gul16k",
+        ) == "ab da ev e kel im ka s'a kitap ı ab da cd ab cd ef ab cd ef gh -Kur an Kur an- kıt a i"
+        assert pronunciation.apply_for_engine(
+            "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i Ali'ye İstanbul'a Van'dan TBMM'nin 2026'da Ankara'dakilerin 'elma' Ahmet-Mehmet'i",
+            "gul16k",
+        ) == "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i Ali'ye İstanbul'a Van'dan te be me me'nin 2026'da Ankara'dakilerin 'elma' Ahmet Mehmet'i"
+        # Hyphen/dash separation strictly between letters in raw literal mode (digits/standalone untouched)
+        assert pronunciation.apply_for_engine(
+            "e-posta e-devlet b-planı a-b-c hoca-m book-s Ankara-İstanbul ser-tâ-be-kadem ev–de ev—de a--b pe-de-fe A'dan-Z'ye 10-20 -5 16-bit UTF-8 -elma elma-",
+            "gul16k",
+        ) == "e posta e devlet b planı a b c hoca m book s Ankara İstanbul ser tâ be kadem ev de ev de a b p'e de fe A dan Z\u200bye 10-20 -5 16-bit UTF-8 -elma elma-"
         # Circumflex Turkish vowels announced in char mode & standalone (even in raw literal mode), words untouched
         assert pronunciation.split_char_mode("â", "gul16k") == [(False, "düzeltme işaretli a")]
         assert pronunciation.split_char_mode("Î", "gul16k") == [(False, "düzeltme işaretli i")]
@@ -921,12 +941,30 @@ def test_engine_and_synthdriver():
         pronunciation.invalidate_cache()
         assert pronunciation.split_for_engine("facebook", "gul16k") == ["facebo", "ok"]
         assert pronunciation.apply_pronunciation("NVDA ocr w q x", "gul16k") == "ne ve de a o ce re dabılyu kyu iks"
-        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk", "gul16k") == "Hoca'm lugati't-türk"
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de", "gul16k") == (
+            "Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de"
+        )
         liveDictionary.set_dict_enabled(True)
         pronunciation.invalidate_cache()
-        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo', no apostrophe split)
+        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo', no apostrophe/hyphen split)
         assert pronunciation.split_for_engine("kooperatif", "gul16k") == ["kooperatif"]
-        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk", "gul16k") == "Hoca'm lugati't-türk"
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul", "gul16k") == (
+            "Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul"
+        )
+        # Missing installed-voice dictionary triggers should_auto_update() even within 24 hours
+        liveDictionary.set_last_check_timestamp(time.time())
+        levent_dict = pathlib.Path(liveDictionary.get_cached_dict_path("levent16k"))
+        if levent_dict.is_file():
+            levent_dict.unlink()
+        assert liveDictionary.is_auto_update_due() is False
+        assert "levent16k" in liveDictionary.get_missing_installed_dict_ids()
+        assert liveDictionary.should_auto_update() is True
+        # Offline fallback includes standalone 'com' -> 'kom' and 'Gmail' -> 'cimeyıl'
+        for cf in pathlib.Path(liveDictionary.get_dictionaries_dir()).glob("*.json"):
+            cf.unlink()
+        pronunciation.invalidate_cache()
+        assert pronunciation.apply_pronunciation("gmail nokta com", "gul_plus") == "cimeyıl nokta kom"
+        assert pronunciation.apply_pronunciation("https://youtube.com", "gul_plus") == "https://yutup.kom"
         assert liveDictionary.is_auto_save_export_by_filename() is False
         liveDictionary.set_auto_save_export_by_filename(True)
         assert liveDictionary.is_auto_save_export_by_filename() is True
