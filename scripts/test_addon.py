@@ -814,7 +814,7 @@ def test_engine_and_synthdriver():
         assert pronunciation.apply_pronunciation("https http", "gul16k") == "hetetepese hetetepe"
         assert pronunciation.apply_for_engine("pdf apk jpg", "gul16k") == "p'e de fe a p'e ka je p'e ge"
 
-        # Verify Gül 16 kHz family acoustic fixes (pardösü, izliyorum, unsuffixed gazete on gul16k/klasik_gul/gul_plus; kipini* on gul16k only)
+        # Verify Gül 16 kHz family acoustic fixes (pardösü, izliyorum, unsuffixed gazete on gul16k/klasik_gul/gul_plus; kip* -> kkip* on gul16k only)
         for gfam in ("gul16k", "klasik_gul", "gul_plus"):
             assert pronunciation.apply_pronunciation("pardösü Pardösüye pardösüsünü pardösüler", gfam) == (
                 "par dösü par dösüye par dösüsünü par dösüler"
@@ -823,24 +823,24 @@ def test_engine_and_synthdriver():
                 "iz liyorum iz liyorum gaze te gaze te gazeteler gazeteyi"
             ), f"izliyorum/gazete failed on {gfam}"
         assert pronunciation.apply_pronunciation(
-            "kipini Kipini KİPİNİ kipin kipine kipinde kipinden kipimiz kipiniz kipi kipidir",
+            "kip Kip KİP kipe kipini Kipini KİPİNİ kipin kipine kipinde kipinden kipimiz kipiniz kipi kipidir kipler kipleri kipte kipten kiple kipli kipsiz kipmiş kkip",
             "gul16k",
-        ) == "ki pini ki pini ki pini ki pin ki pine ki pinde ki pinden ki pimiz ki piniz ki pi ki pidir"
-        assert pronunciation.apply_pronunciation("kip ekip takip rakip kıpır KIPIR", "gul16k") == (
-            "kip ekip takip rakip kıpır KIPIR"
+        ) == "kkip kkip kkip kkipe kkipini kkipini kkipİNİ kkipin kkipine kkipinde kkipinden kkipimiz kkipiniz kkipi kkipidir kkipler kkipleri kkipte kkipten kkiple kkipli kkipsiz kkipmiş kkip"
+        assert pronunciation.apply_pronunciation("ekip takip rakip kıpır KIPIR Kipa kipa kiprik Kipçak kipir", "gul16k") == (
+            "ekip takip rakip kıpır KIPIR Kipa kipa kiprik Kipçak kipir"
         )
-        # Must NOT alter other voices (levent16k, gul_premium) or leak kipini to other Gül variants
+        # Must NOT alter other voices (levent16k, gul_premium) or leak kip to other Gül variants
         for untouched_v in ("levent16k", "gul_premium"):
-            assert pronunciation.apply_pronunciation("pardösü izliyorum gazete kipini", untouched_v) == "pardösü izliyorum gazete kipini"
+            assert pronunciation.apply_pronunciation("pardösü izliyorum gazete kip kipini", untouched_v) == "pardösü izliyorum gazete kip kipini"
         for other_g in ("gul_plus", "gul_premium", "klasik_gul"):
-            assert pronunciation.apply_pronunciation("kipini", other_g) == "kipini", f"kipini leaked to {other_g}"
-        # Disabling 'gazete' / 'kipini' disables the acoustic fix
+            assert pronunciation.apply_pronunciation("kip kipini kipler", other_g) == "kip kipini kipler", f"kip leaked to {other_g}"
+        # Disabling 'gazete' / 'kip' disables the acoustic fix
         pronunciation.set_word_disabled("gazete", True)
         assert pronunciation.apply_pronunciation("gazete", "gul16k") == "gazete"
         pronunciation.set_word_disabled("gazete", False)
-        pronunciation.set_word_disabled("kipini", True)
-        assert pronunciation.apply_pronunciation("kipini", "gul16k") == "kipini"
-        pronunciation.set_word_disabled("kipini", False)
+        pronunciation.set_word_disabled("kip", True)
+        assert pronunciation.apply_pronunciation("kip kipini kipler", "gul16k") == "kip kipini kipler"
+        pronunciation.set_word_disabled("kip", False)
 
         # Verify strict raw literal mode (disables dicts, digit units, AND NetOkur's hardcoded rules)
         liveDictionary.set_raw_literal_mode(True)
@@ -933,7 +933,11 @@ def test_engine_and_synthdriver():
             assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete gazeteler", gfam) == (
                 "par dösüye iz liyorum gaze te gazeteler"
             )
-        assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete", "gul_premium") == "pardösüye izliyorum gazete"
+        assert pronunciation.apply_pronunciation("tarama kipini kip kipler kipte ekip Kipa", "gul16k") == (
+            "tarama kkipini kkip kkipler kkipte ekip Kipa"
+        )
+        assert pronunciation.apply_for_engine("kip'i", "gul16k") == "kkip i"
+        assert pronunciation.apply_pronunciation("pardösüye izliyorum gazete kip kipini", "gul_premium") == "pardösüye izliyorum gazete kip kipini"
         liveDictionary.set_raw_literal_mode(False)
         # Dict OFF (without raw literal mode) splits consecutive o/O, keeps always-on NVDA/OCR/w/q/x,
         # and does NOT separate vowel+apostrophe+single-consonant

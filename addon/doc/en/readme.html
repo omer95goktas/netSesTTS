@@ -7,7 +7,7 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Author:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Version:</strong> 1.0.3<br>
+<strong>Version:</strong> 1.0.4<br>
 <strong>Compatible NVDA Versions:</strong> 2024.1 – 2026.3+ (32-bit and 64-bit)</p>
 
 <h2>Overview</h2>
@@ -52,6 +52,10 @@
 </ul>
 
 <h2>Changes</h2>
+<h3>Version 1.0.4</h3>
+<ul>
+<li><strong>Improved Gül (16 kHz) <code>kip</code> acoustic fix:</strong> Replaced the previous Gül (16 kHz) <code>kipini</code> &rarr; <code>ki pini</code> rule with a cleaner doubled-initial-<code>k</code> rule (<code>kip</code> &rarr; <code>kkip</code>) covering <code>kip</code> and its Turkish inflections (<code>kip</code>, <code>kipe</code>, <code>kipi</code>, <code>kipin</code>, <code>kipine</code>, <code>kipini</code>, <code>kipinde</code>, <code>kipinden</code>, <code>kipimiz</code>, <code>kipiniz</code>, <code>kipidir</code>, <code>kipler</code>, <code>kipleri</code>, <code>kipte</code>, <code>kipten</code>, <code>kiple</code>, <code>kipli</code>, <code>kipsiz</code>, <code>kipmiş</code>) across all modes including <strong>Read strictly literally</strong> (visible and disableable as <code>kip</code> in Pronunciation Dictionary Manager). Eliminates both the initial <code>g</code> sound and stretched <code>i</code> without inserting a pause, while leaving other voices and unrelated words (<code>ekip</code>, <code>takip</code>, <code>rakip</code>, <code>kıpır</code>, <code>Kipa</code>, <code>kiprik</code>) untouched.</li>
+</ul>
 <h3>Version 1.0.3</h3>
 <ul>
 <li><strong>Instant live dictionary sync for new voices and offline <code>com</code> fallback:</strong> When Voice Manager finishes installing a new voice, its live pronunciation dictionary (and the common dictionary if missing) is now fetched immediately in the background without waiting for the 24-hour auto-update timer (respects dictionary/auto-update settings and secure screens). Startup auto-update also fetches any missing dictionaries for already-installed voices right away. Added standalone <code>com</code> &rarr; <code>kom</code> and updated <code>Gmail</code> &rarr; <code>cimeyıl</code> in the built-in offline fallback dictionary so addresses read as <code>gmail nokta com</code> are spoken properly immediately.</li>

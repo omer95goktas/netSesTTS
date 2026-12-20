@@ -146,7 +146,7 @@ _GUL_FAMILY_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
 	"gazete": ("gazete", "gaze te"),
 }
 _GUL16K_ONLY_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
-	"kipini": ("kipini", "ki pini"),
+	"kip": ("kip", "kkip"),
 }
 _GUL_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
 	**_GUL_FAMILY_ACOUSTIC_DEFAULTS,
@@ -155,7 +155,10 @@ _GUL_ACOUSTIC_DEFAULTS: Dict[str, Tuple[str, str]] = {
 _GUL_PARDOSU_RE = re.compile(r"(?<![^\W\d_])[pP][aA][rR][dD][öÖ][sS][üÜ]", re.UNICODE)
 _GUL_IZLIYORUM_RE = re.compile(r"(?<![^\W\d_])[iİI][zZ][lL][iİ][yY][oO][rR][uU][mM](?![^\W\d_])", re.UNICODE)
 _GUL_GAZETE_RE = re.compile(r"(?<![^\W\d_])[gG][aA][zZ][eE][tT][eE](?![^\W\d_])", re.UNICODE)
-_GUL_KIPINI_RE = re.compile(r"(?<![^\W\d_])[kK][iİ][pP][iİ]", re.UNICODE)
+_GUL_KIP_RE = re.compile(
+	r"(?<![^\W\d_])[kK][iİ][pP](?=(?![^\W\d_])|[eE](?![^\W\d_])|[iİ](?:(?![^\W\d_])|[nNmMyYdDsS])|[lL][eEiİ]|[tT][eEiİ]|[sS][eEiİ]|[mM][iİ]|[kK][eE])",
+	re.UNICODE,
+)
 
 # Core single-letter names and Turkish-spelled acronyms kept active across all voices and modes
 # (including dictionary-off and raw literal mode) unless explicitly disabled or overridden in
@@ -820,8 +823,8 @@ class PronunciationProcessor:
 				out = _GUL_IZLIYORUM_RE.sub("iz liyorum", out)
 			if "gazete" in self._gul_acoustic_fixes:
 				out = _GUL_GAZETE_RE.sub("gaze te", out)
-			if "kipini" in self._gul_acoustic_fixes:
-				out = _GUL_KIPINI_RE.sub("ki pi", out)
+			if "kip" in self._gul_acoustic_fixes:
+				out = _GUL_KIP_RE.sub("kkip", out)
 		return out
 
 	def prepare_for_engine(self, text: str) -> str:
