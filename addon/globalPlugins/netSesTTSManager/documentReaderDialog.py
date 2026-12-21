@@ -1105,6 +1105,26 @@ class DocumentReaderDialog(wx.Dialog):
 		silence = b"\x00" * (int(engine.SAMPLE_RATE * _PLAY_PAUSE_BETWEEN_PARAS_MS / 1000.0) * 2)
 		total = len(paragraphs)
 		error_msg = ""
+		suspended_by_os = [False]
+		worker_released_ev = threading.Event()
+
+		def _on_os_suspend() -> None:
+			suspended_by_os[0] = True
+			cancel_ev.set()
+			with self._player_lock:
+				active_p = self._active_player
+			if active_p is not None:
+				try:
+					active_p.pause(False)
+				except Exception:
+					pass
+				try:
+					active_p.stop()
+				except Exception:
+					pass
+			worker_released_ev.wait(timeout=1.2)
+
+		power_watcher = engine.PowerStateWatcher(on_suspend=_on_os_suspend)
 
 		def _is_cancelled() -> bool:
 			return cancel_ev.is_set()
@@ -1201,10 +1221,23 @@ class DocumentReaderDialog(wx.Dialog):
 					session.close()
 				except Exception:
 					pass
+			worker_released_ev.set()
+			power_watcher.close()
 			engine.uninit_com_for_thread(com_inited)
 
-		if not cancel_ev.is_set():
+		if suspended_by_os[0]:
+			wx.CallAfter(self._on_playback_suspended, gen)
+		elif not cancel_ev.is_set():
 			wx.CallAfter(self._on_playback_finished, gen, error_msg)
+
+	def _on_playback_suspended(self, gen: int) -> None:
+		if not self._is_alive() or gen != self._play_gen or not self._playing:
+			return
+		self._stop_playback(save_bookmark=True)
+		msg = _("Stopped at paragraph {cur} of {total}.").format(
+			cur=self._current_index + 1, total=max(1, len(self._paragraphs))
+		)
+		self._set_status(msg)
 
 	def _on_playback_paragraph(self, gen: int, idx: int, total: int) -> None:
 		if not self._is_alive() or gen != self._play_gen or not self._playing:

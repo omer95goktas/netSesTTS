@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import queue
 import threading
+import time
+import weakref
 from collections import OrderedDict
-from typing import Any, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Tuple
 
 import addonHandler
 import config
@@ -81,6 +83,28 @@ class _SynthWorker(threading.Thread):
 		self._stop_flag = threading.Event()
 		self._load_error: Optional[Exception] = None
 		self._ready_event = threading.Event()
+		self._last_wall: Optional[float] = None
+		self._last_awake: Optional[float] = None
+		self._reset_clock_baseline()
+
+	def _reset_clock_baseline(self) -> None:
+		self._last_wall = time.time()
+		self._last_awake = netokur_engine.get_unbiased_awake_seconds()
+
+	def _detect_sleep_jump(self) -> bool:
+		now_wall = time.time()
+		now_awake = netokur_engine.get_unbiased_awake_seconds()
+		prev_wall = self._last_wall
+		prev_awake = self._last_awake
+		self._last_wall = now_wall
+		self._last_awake = now_awake
+		if prev_wall is None or prev_awake is None or now_awake is None:
+			return False
+		wall_dt = now_wall - prev_wall
+		awake_dt = now_awake - prev_awake
+		if awake_dt < 0.0:
+			return False
+		return (wall_dt - awake_dt) > 2.5
 
 	def enqueue_speak(
 		self,
@@ -96,37 +120,79 @@ class _SynthWorker(threading.Thread):
 	def enqueue_load(self, voice_path: str) -> None:
 		self._queue.put(("load", voice_path))
 
+	def enqueue_suspend(self, done_ev: threading.Event) -> None:
+		self._queue.put(("suspend", done_ev))
+
 	def clear_queue(self) -> None:
+		kept: List[Optional[Tuple[str, Any]]] = []
 		while True:
 			try:
 				item = self._queue.get_nowait()
-				if item is None:
-					self._queue.put(None)
-					break
+				if item is None or item[0] == "suspend":
+					kept.append(item)
 			except queue.Empty:
 				break
+		for item in kept:
+			self._queue.put(item)
 
 	def shutdown(self) -> None:
 		self._stop_flag.set()
-		self.clear_queue()
+		while True:
+			try:
+				item = self._queue.get_nowait()
+				if item is not None and item[0] == "suspend" and item[1] is not None:
+					item[1].set()
+			except queue.Empty:
+				break
 		self._queue.put(None)
 		self.join(timeout=5.0)
 
-	def _ensure_voice(self, voice_path: str) -> bool:
-		if self._session is not None and self._loaded_voice_path == voice_path:
-			return True
-		# Release old voice first (important for 32-bit address space & freeing mapped .spd).
+	def _close_voice(self) -> None:
 		if self._session is not None:
-			self._session.close()
+			try:
+				self._session.close()
+			except Exception:
+				pass
 			self._session = None
 			self._loaded_voice_path = None
-		try:
-			self._session = netokur_engine.NetOkurVoiceSession(voice_path)
-			self._loaded_voice_path = voice_path
+
+	def _ensure_voice(
+		self,
+		voice_path: str,
+		force_reload: bool = False,
+		retries: int = 1,
+		retry_delay: float = 0.20,
+		cancel_check: Optional[Callable[[], bool]] = None,
+	) -> bool:
+		if not force_reload and self._session is not None and self._loaded_voice_path == voice_path:
 			return True
-		except Exception:
-			log.error(f"Net Ses TTS: Failed to load voice file: {voice_path}", exc_info=True)
-			return False
+		# Release old voice first (important for 32-bit address space & freeing mapped .spd).
+		self._close_voice()
+		attempts = max(1, int(retries))
+		for attempt in range(attempts):
+			if self._stop_flag.is_set() or (cancel_check is not None and cancel_check()):
+				return False
+			try:
+				self._session = netokur_engine.NetOkurVoiceSession(voice_path)
+				self._loaded_voice_path = voice_path
+				return True
+			except Exception:
+				self._close_voice()
+				if attempt + 1 >= attempts:
+					log.error(f"Net Ses TTS: Failed to load voice file: {voice_path}", exc_info=True)
+					return False
+				if self._stop_flag.is_set() or (cancel_check is not None and cancel_check()):
+					return False
+				time.sleep(retry_delay)
+		return False
+
+	def _notify_done_if_active(self, gen: int) -> None:
+		driver = self._driver
+		if not driver._is_cancelled(gen) and not self._stop_flag.is_set():
+			try:
+				synthDoneSpeaking.notify(synth=driver)
+			except Exception:
+				log.debugWarning("Net Ses TTS: synthDoneSpeaking notify failed", exc_info=True)
 
 	def run(self) -> None:
 		com_inited = netokur_engine.init_com_for_thread()
@@ -136,19 +202,21 @@ class _SynthWorker(threading.Thread):
 				if item is None:
 					break
 				cmd, payload = item
-				if cmd == "load":
-					self._ensure_voice(payload)
+				if cmd == "suspend":
+					self._close_voice()
+					self._driver._close_player()
+					self._reset_clock_baseline()
+					if payload is not None:
+						payload.set()
+				elif cmd == "load":
+					if not self._driver._is_entering_suspend():
+						self._ensure_voice(payload)
 				elif cmd == "speak":
 					self._handle_speak(*payload)
 		except Exception:
 			log.error("Net Ses TTS worker crashed unexpectedly", exc_info=True)
 		finally:
-			if self._session is not None:
-				try:
-					self._session.close()
-				except Exception:
-					pass
-				self._session = None
+			self._close_voice()
 			netokur_engine.uninit_com_for_thread(com_inited)
 
 	def _handle_speak(
@@ -163,34 +231,66 @@ class _SynthWorker(threading.Thread):
 		driver = self._driver
 		if driver._is_cancelled(gen):
 			return
-		if not self._ensure_voice(voice_path):
+		sleep_jump = self._detect_sleep_jump()
+		skip_for_suspend, woke_from_sleep = driver._consume_power_state_for_speak(sleep_jump)
+		if skip_for_suspend:
+			self._notify_done_if_active(gen)
+			return
+		if woke_from_sleep:
+			self._close_voice()
+			driver._close_player()
+
+		cancel_check = lambda: driver._is_cancelled(gen) or self._stop_flag.is_set()
+		voice_retries = 5 if woke_from_sleep else 1
+		if not self._ensure_voice(
+			voice_path,
+			force_reload=woke_from_sleep,
+			retries=voice_retries,
+			retry_delay=0.20,
+			cancel_check=cancel_check,
+		):
+			self._notify_done_if_active(gen)
 			return
 		if driver._is_cancelled(gen):
 			return
 
-		player = driver._player
+		player_retries = 4 if woke_from_sleep else 1
+		player = driver._ensure_player(
+			retries=player_retries,
+			retry_delay=0.15,
+			cancel_check=cancel_check,
+		)
 		if player is None:
+			self._notify_done_if_active(gen)
 			return
 
 		pending = bytearray()
 		# ~64 ms chunking balances responsiveness and low WavePlayer overhead.
 		flush_threshold = 2048
+		audio_failed = False
 
 		def flush_pending(on_done=None) -> None:
-			if driver._is_cancelled(gen):
+			nonlocal audio_failed
+			if audio_failed or driver._is_cancelled(gen):
 				pending.clear()
 				return
-			if pending:
-				data = bytes(pending)
+			try:
+				if pending:
+					data = bytes(pending)
+					pending.clear()
+					player.feed(data, onDone=on_done)
+				elif on_done is not None:
+					# Feed 1 silent sample (0.0625 ms) so both WinmmWavePlayer (2024.1) and
+					# WasapiWavePlayer (2024.1-2026.x) invoke onDone reliably at exact timeline.
+					player.feed(b"\x00\x00", onDone=on_done)
+			except Exception:
+				audio_failed = True
 				pending.clear()
-				player.feed(data, onDone=on_done)
-			elif on_done is not None:
-				# Feed 1 silent sample (0.0625 ms) so both WinmmWavePlayer (2024.1) and
-				# WasapiWavePlayer (2024.1-2026.x) invoke onDone reliably at exact timeline.
-				player.feed(b"\x00\x00", onDone=on_done)
+				driver._mark_player_dirty(player)
+				log.debugWarning("Net Ses TTS: WavePlayer feed failed; marking player for recovery", exc_info=True)
 
 		def on_audio(pcm_bytes: bytes) -> None:
-			if driver._is_cancelled(gen):
+			if audio_failed or driver._is_cancelled(gen):
 				return
 			if volume_boost:
 				pcm_bytes = netokur_engine.apply_volume_boost(pcm_bytes)
@@ -199,7 +299,7 @@ class _SynthWorker(threading.Thread):
 				flush_pending()
 
 		def on_bookmark(index: int) -> None:
-			if driver._is_cancelled(gen):
+			if audio_failed or driver._is_cancelled(gen):
 				return
 
 			def _cb(idx=index, g=gen):
@@ -209,39 +309,64 @@ class _SynthWorker(threading.Thread):
 			flush_pending(on_done=_cb)
 
 		try:
-			self._session.speak(
+			hr = self._session.speak(
 				fragments=fragments,
 				rate_step=rate_step,
 				volume=volume,
 				on_audio=on_audio,
 				on_bookmark=on_bookmark,
-				is_cancelled=lambda: driver._is_cancelled(gen),
+				is_cancelled=lambda: audio_failed or driver._is_cancelled(gen) or self._stop_flag.is_set(),
 			)
+			if hr < 0 and not driver._is_cancelled(gen) and not audio_failed:
+				log.debugWarning(
+					f"Net Ses TTS: Engine Speak returned HRESULT={hr & 0xFFFFFFFF:#010x}; scheduling session reload"
+				)
+				self._close_voice()
 		except Exception:
 			log.error("Net Ses TTS: Speak failed", exc_info=True)
+			self._close_voice()
+			self._notify_done_if_active(gen)
 			return
 
 		if driver._is_cancelled(gen):
 			pending.clear()
 			return
 
+		if audio_failed:
+			pending.clear()
+			driver._close_player()
+			self._notify_done_if_active(gen)
+			return
+
 		# Flush tail samples. If another utterance is already queued (e.g. Say All),
 		# keep audio streaming gaplessly and fire synthDoneSpeaking via onDone.
 		try:
 			if not self._queue.empty():
+				done_notified = [False]
+
 				def _done_cb(g=gen):
+					done_notified[0] = True
 					if not driver._is_cancelled(g):
 						synthDoneSpeaking.notify(synth=driver)
 
 				flush_pending(on_done=_done_cb)
+				if audio_failed:
+					driver._close_player()
+					if not done_notified[0]:
+						self._notify_done_if_active(gen)
 				return
 			flush_pending()
+			if audio_failed:
+				driver._close_player()
+				self._notify_done_if_active(gen)
+				return
 			player.idle()
 		except Exception:
+			driver._mark_player_dirty(player)
+			driver._close_player()
 			log.debugWarning("Net Ses TTS: WavePlayer idle error", exc_info=True)
 
-		if not driver._is_cancelled(gen):
-			synthDoneSpeaking.notify(synth=driver)
+		self._notify_done_if_active(gen)
 
 
 class SynthDriver(BaseSynthDriver):
@@ -305,19 +430,179 @@ class SynthDriver(BaseSynthDriver):
 		self._volume: int = 100
 		self._volumeBoost: bool = False
 
+		self._terminated: bool = False
 		self._genLock = threading.Lock()
 		self._utteranceGen: int = 0
 
-		self._player = nvwave.WavePlayer(
-			channels=netokur_engine.CHANNELS,
-			samplesPerSec=netokur_engine.SAMPLE_RATE,
-			bitsPerSample=netokur_engine.BITS_PER_SAMPLE,
-			outputDevice=_getOutputDevice(),
-		)
-		self._worker = _SynthWorker(self)
+		self._playerLock = threading.Lock()
+		self._player: Any = None
+		self._playerDevice: Any = None
+		self._playerDirty: bool = False
+
+		self._powerLock = threading.Lock()
+		self._suspend_seq: int = 0
+		self._reloaded_seq: int = 0
+		self._in_suspend: bool = False
+		self._suspend_mono: float = 0.0
+		self._last_resume_mono: float = 0.0
+
+		self._ensure_player()
+		self._worker: Optional[_SynthWorker] = _SynthWorker(self)
 		self._worker.start()
+
+		self_ref = weakref.ref(self)
+
+		def _suspend_cb() -> None:
+			drv = self_ref()
+			if drv is not None:
+				drv._on_system_suspend()
+
+		def _resume_cb() -> None:
+			drv = self_ref()
+			if drv is not None:
+				drv._on_system_resume()
+
+		self._power_watcher: Optional[netokur_engine.PowerStateWatcher] = netokur_engine.PowerStateWatcher(
+			on_suspend=_suspend_cb,
+			on_resume=_resume_cb,
+		)
+
 		# Pre-warm the default voice asynchronously so the first utterance has low latency.
 		self._worker.enqueue_load(installed[self._voice]["path"])
+
+	def _mark_player_dirty(self, failed_player: Any = None) -> None:
+		with self._playerLock:
+			if failed_player is None or self._player is failed_player:
+				self._playerDirty = True
+
+	def _close_player(self) -> None:
+		with self._playerLock:
+			player = self._player
+			self._player = None
+			self._playerDevice = None
+			self._playerDirty = False
+		if player is not None:
+			try:
+				player.stop()
+			except Exception:
+				pass
+			try:
+				player.close()
+			except Exception:
+				pass
+
+	def _ensure_player(
+		self,
+		retries: int = 1,
+		retry_delay: float = 0.15,
+		cancel_check: Optional[Callable[[], bool]] = None,
+	) -> Any:
+		if self._terminated:
+			return None
+		target_dev = _getOutputDevice()
+		old_player = None
+		with self._playerLock:
+			if (
+				self._player is not None
+				and not self._playerDirty
+				and self._playerDevice == target_dev
+			):
+				return self._player
+			old_player = self._player
+			self._player = None
+			self._playerDevice = None
+			self._playerDirty = False
+		if old_player is not None:
+			try:
+				old_player.stop()
+			except Exception:
+				pass
+			try:
+				old_player.close()
+			except Exception:
+				pass
+
+		attempts = max(1, int(retries))
+		for attempt in range(attempts):
+			if self._terminated or (cancel_check is not None and cancel_check()):
+				return None
+			target_dev = _getOutputDevice()
+			try:
+				new_player = nvwave.WavePlayer(
+					channels=netokur_engine.CHANNELS,
+					samplesPerSec=netokur_engine.SAMPLE_RATE,
+					bitsPerSample=netokur_engine.BITS_PER_SAMPLE,
+					outputDevice=target_dev,
+				)
+				with self._playerLock:
+					if self._terminated:
+						stale = new_player
+					else:
+						stale = self._player
+						self._player = new_player
+						self._playerDevice = target_dev
+						self._playerDirty = False
+				if stale is not None:
+					try:
+						stale.close()
+					except Exception:
+						pass
+				return None if self._terminated else new_player
+			except Exception:
+				if attempt + 1 >= attempts:
+					log.warning("Net Ses TTS: Failed to initialize WavePlayer", exc_info=True)
+					return None
+				if self._terminated or (cancel_check is not None and cancel_check()):
+					return None
+				time.sleep(retry_delay)
+		return None
+
+	def _is_entering_suspend(self) -> bool:
+		with self._powerLock:
+			return self._in_suspend and (time.monotonic() - self._suspend_mono) < 0.6
+
+	def _on_system_suspend(self) -> None:
+		if self._terminated:
+			return
+		with self._powerLock:
+			self._suspend_seq += 1
+			self._in_suspend = True
+			self._suspend_mono = time.monotonic()
+		self.cancel()
+		worker = self._worker
+		if worker is not None:
+			done_ev = threading.Event()
+			worker.enqueue_suspend(done_ev)
+			done_ev.wait(timeout=1.2)
+
+	def _on_system_resume(self) -> None:
+		if self._terminated:
+			return
+		now_mono = time.monotonic()
+		with self._powerLock:
+			was_in_suspend = self._in_suspend
+			self._in_suspend = False
+			self._suspend_mono = 0.0
+			if self._reloaded_seq >= self._suspend_seq:
+				if was_in_suspend or self._last_resume_mono == 0.0 or (now_mono - self._last_resume_mono) > 2.0:
+					self._suspend_seq += 1
+			self._last_resume_mono = now_mono
+
+	def _consume_power_state_for_speak(self, sleep_jump: bool) -> Tuple[bool, bool]:
+		now_mono = time.monotonic()
+		with self._powerLock:
+			if self._in_suspend:
+				if not sleep_jump and (now_mono - self._suspend_mono) < 0.6:
+					return True, False
+				self._in_suspend = False
+				self._suspend_mono = 0.0
+			if sleep_jump and self._reloaded_seq >= self._suspend_seq:
+				self._suspend_seq += 1
+			if self._reloaded_seq < self._suspend_seq:
+				self._reloaded_seq = self._suspend_seq
+				self._last_resume_mono = now_mono
+				return False, True
+			return False, False
 
 	@staticmethod
 	def _openVoiceManagerPrompt() -> None:
@@ -515,28 +800,34 @@ class SynthDriver(BaseSynthDriver):
 	def cancel(self) -> None:
 		with self._genLock:
 			self._utteranceGen += 1
-		self._worker.clear_queue()
-		if self._player is not None:
+		if self._worker is not None:
+			self._worker.clear_queue()
+		with self._playerLock:
+			player = self._player
+		if player is not None:
 			try:
-				self._player.stop()
+				player.stop()
 			except Exception:
+				self._mark_player_dirty(player)
 				log.debugWarning("Net Ses TTS: WavePlayer stop failed", exc_info=True)
 
 	def pause(self, switch: bool) -> None:
-		if self._player is not None:
+		with self._playerLock:
+			player = self._player
+		if player is not None:
 			try:
-				self._player.pause(switch)
+				player.pause(switch)
 			except Exception:
 				log.debugWarning("Net Ses TTS: WavePlayer pause failed", exc_info=True)
 
 	def terminate(self) -> None:
+		self._terminated = True
+		watcher = getattr(self, "_power_watcher", None)
+		self._power_watcher = None
+		if watcher is not None:
+			watcher.close()
 		self.cancel()
 		if self._worker is not None:
 			self._worker.shutdown()
 			self._worker = None
-		if self._player is not None:
-			try:
-				self._player.close()
-			except Exception:
-				pass
-			self._player = None
+		self._close_player()

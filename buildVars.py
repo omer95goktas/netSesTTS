@@ -20,7 +20,7 @@ Includes a built-in Document Reader & WAV/MP3 Audio Converter and an independent
 Distributed free of charge for non-commercial accessibility use with Sestek voice permission (see SESTEK_LICENSE_NOTICE.md)."""
 	),
 	# version
-	"addon_version": "1.0.4",
+	"addon_version": "1.0.5",
 	# Author(s)
 	"addon_author": "Ömer Göktaş <mail@omergoktas.net>",
 	# URL for the add-on documentation support
@@ -39,10 +39,10 @@ Distributed free of charge for non-commercial accessibility use with Sestek voic
 	"addon_license": "GPL v2",
 	# URL for the license document the ad-on is licensed under
 	"addon_licenseURL": "https://github.com/omer95goktas/netSesTTS/blob/main/SESTEK_LICENSE_NOTICE.md",
-	# Changelog for version 1.0.4
+	# Changelog for version 1.0.5
 	"addon_changelog": _(
-		"""Changes in 1.0.4:
-- Replaced the Gül (16 kHz) "kipini" -> "ki pini" acoustic fix with a cleaner doubled-initial-"k" rule ("kip" -> "kkip") covering "kip" and its Turkish inflections (e.g. kip, kipe, kipi, kipin, kipine, kipini, kipinde, kipinden, kipimiz, kipiniz, kipidir, kipler, kipleri, kipte, kipten, kiple, kipli, kipsiz, kipmiş) across all modes including "Read strictly literally" (visible and disableable as "kip" in Pronunciation Dictionary Manager). This eliminates both the "g" sound and the stretched "i" without inserting a pause, while leaving other voices and unrelated words (ekip, takip, rakip, kıpır, Kipa, kiprik) untouched."""
+		"""Changes in 1.0.5:
+- Added Windows sleep/wake (Modern Standby, S3 sleep, and Hibernate) and audio-device recovery protection: when the computer enters sleep, active speech is cancelled and both the mapped .spd voice session and WavePlayer audio output are cleanly released beforehand (and Document Reader playback is safely stopped with its paragraph bookmark saved); upon waking (or whenever an unbiased-interrupt-time sleep jump is detected), the voice session and audio output are reopened cleanly with short spin-up retries, mid-utterance audio endpoint errors recover automatically on the next utterance, and synthDoneSpeaking is always delivered so NVDA neither crashes nor stalls after waking."""
 	),
 	# Turkish summary/description/changelog for locale/tr/manifest.ini
 	"addon_summary_tr": "Net Ses TTS",
@@ -54,7 +54,7 @@ Distributed free of charge for non-commercial accessibility use with Sestek voic
 		"Görme engelli kullanıcılar için ücretsiz ve ticari olmayan erişilebilirlik kullanımı amacıyla sunulmaktadır (bkz. SESTEK_LICENSE_NOTICE.md)."
 	),
 	"addon_changelog_tr": (
-		"Sürüm 1.0.4 ile yaptığım yenilik ve düzeltmeler:\n"
-		"- Yalnızca Gül (16 kHz) sesindeki eski \"kipini\" -> \"ki pini\" akustik düzeltmesini kaldırıp yerine \"kip\" ve tüm Türkçe ekli biçimlerinde (kip, kipe, kipi, kipin, kipine, kipini, kipinde, kipinden, kipimiz, kipiniz, kipidir, kipler, kipleri, kipte, kipten, kiple, kipli, kipsiz, kipmiş) baştaki \"k\" harfini çiftleyen (\"kip\" -> \"kkip\") daha temiz kuralı ekledim. Bu düzeltme Tam ham okuma dahil tüm modlarda çalışır ve Telaffuz Sözlüğü'nde \"kip\" adıyla istenirse devre dışı bırakılabilir; duraklama veya \"i\" uzaması yapmadan baştaki \"k\" sesini netleştirir. Diğer sesler ile ekip, takip, rakip, kıpır, Kipa, kiprik gibi ilgisiz kelimeler etkilenmez."
+		"Sürüm 1.0.5 ile yaptığım yenilik ve düzeltmeler:\n"
+		"- Bilgisayar uykuya geçip uyandığında (Modern Standby, klasik S3 uyku ve Hazırda Beklet) oluşabilen NVDA çökmesini ve ses kopmasını önleyen uyku/uyanma korumasını ekledim. Sistem uykuya geçerken devam eden konuşmayı iptal edip açık .spd ses oturumu ile ses çıkışı bağlantısını uykudan önce temizce kapattım (Belge Okuyucu okuma yapıyorsa kaldığı paragraf yer imini kaydederek güvenli biçimde durdurur); uyanışta ise disk veya ses aygıtı geç hazır olsa bile ses oturumu ve ses çıkışının kısa yeniden denemeyle sıfırdan temiz açılmasını, konuşma sırasında kopan ses aygıtının bir sonraki okumada otomatik toparlanmasını ve konuşma kuyruğunun kilitlenmemesini sağladım."
 	),
 }

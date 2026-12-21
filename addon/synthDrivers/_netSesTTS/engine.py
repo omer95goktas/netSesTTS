@@ -89,6 +89,12 @@ E_NOTIMPL = -2147467263
 SPERR_NOT_FOUND = -2147200966
 RPC_E_CHANGED_MODE = -2147417850
 
+# Windows power broadcast event constants (winuser.h / powersetting.h)
+PBT_APMSUSPEND = 0x0004
+PBT_APMRESUMESUSPEND = 0x0007
+PBT_APMRESUMEAUTOMATIC = 0x0012
+DEVICE_NOTIFY_CALLBACK = 2
+
 
 class GUID(ctypes.Structure):
 	_fields_ = [
@@ -215,6 +221,143 @@ _CoUninitialize.restype = None
 _CoTaskMemAlloc = _ole32.CoTaskMemAlloc
 _CoTaskMemAlloc.argtypes = [ctypes.c_size_t]
 _CoTaskMemAlloc.restype = ctypes.c_void_p
+
+_POWER_CB_T = ctypes.WINFUNCTYPE(wt.ULONG, ctypes.c_void_p, wt.ULONG, ctypes.c_void_p)
+
+
+class _DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS(ctypes.Structure):
+	_fields_ = [
+		("Callback", _POWER_CB_T),
+		("Context", ctypes.c_void_p),
+	]
+
+
+_QueryUnbiasedInterruptTime = None
+try:
+	_k32 = ctypes.windll.kernel32
+	_quit_fn = getattr(_k32, "QueryUnbiasedInterruptTime", None)
+	if _quit_fn is not None:
+		_quit_fn.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+		_quit_fn.restype = wt.BOOL
+		_QueryUnbiasedInterruptTime = _quit_fn
+except Exception:
+	_QueryUnbiasedInterruptTime = None
+
+_PowerRegisterSuspendResumeNotification = None
+_PowerUnregisterSuspendResumeNotification = None
+try:
+	_powrprof = ctypes.windll.powrprof
+	_pwr_reg = getattr(_powrprof, "PowerRegisterSuspendResumeNotification", None)
+	_pwr_unreg = getattr(_powrprof, "PowerUnregisterSuspendResumeNotification", None)
+	if _pwr_reg is not None and _pwr_unreg is not None:
+		_pwr_reg.argtypes = [wt.DWORD, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
+		_pwr_reg.restype = wt.DWORD
+		_pwr_unreg.argtypes = [ctypes.c_void_p]
+		_pwr_unreg.restype = wt.DWORD
+		_PowerRegisterSuspendResumeNotification = _pwr_reg
+		_PowerUnregisterSuspendResumeNotification = _pwr_unreg
+except Exception:
+	_PowerRegisterSuspendResumeNotification = None
+	_PowerUnregisterSuspendResumeNotification = None
+
+
+def get_unbiased_awake_seconds() -> Optional[float]:
+	"""Return Windows unbiased awake interrupt time in seconds (excludes sleep and hibernate)."""
+	fn = _QueryUnbiasedInterruptTime
+	if fn is None:
+		return None
+	ticks = ctypes.c_uint64(0)
+	try:
+		if fn(ctypes.byref(ticks)):
+			return ticks.value / 10_000_000.0
+	except Exception:
+		pass
+	return None
+
+
+class PowerStateWatcher:
+	"""Subscribes to Windows suspend/resume notifications (S3 sleep, Modern Standby, hibernate)."""
+
+	def __init__(
+		self,
+		on_suspend: Optional[Callable[[], None]] = None,
+		on_resume: Optional[Callable[[], None]] = None,
+	) -> None:
+		self._on_suspend = on_suspend
+		self._on_resume = on_resume
+		self._lock = threading.Lock()
+		self._closed = False
+		self._handle = ctypes.c_void_p()
+		self._cb_ref = None
+		self._params = None
+		self._register()
+
+	@property
+	def active(self) -> bool:
+		return bool(self._handle and self._handle.value) and not self._closed
+
+	def _register(self) -> None:
+		reg_fn = _PowerRegisterSuspendResumeNotification
+		if reg_fn is None:
+			return
+
+		def _callback(_context, event_type, _setting):
+			try:
+				if self._closed:
+					return 0
+				if event_type == PBT_APMSUSPEND:
+					fn = self._on_suspend
+					if fn is not None:
+						fn()
+				elif event_type in (PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND):
+					fn = self._on_resume
+					if fn is not None:
+						fn()
+			except Exception:
+				pass
+			return 0
+
+		try:
+			cb = _POWER_CB_T(_callback)
+			params = _DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS(cb, None)
+			handle = ctypes.c_void_p()
+			rc = reg_fn(
+				DEVICE_NOTIFY_CALLBACK,
+				ctypes.cast(ctypes.byref(params), ctypes.c_void_p),
+				ctypes.byref(handle),
+			)
+			if rc == 0 and handle.value:
+				self._cb_ref = cb
+				self._params = params
+				self._handle = handle
+		except Exception:
+			self._handle = ctypes.c_void_p()
+			self._params = None
+			self._cb_ref = None
+
+	def close(self) -> None:
+		with self._lock:
+			if self._closed:
+				return
+			self._closed = True
+			handle = self._handle
+			self._handle = ctypes.c_void_p()
+		unreg_fn = _PowerUnregisterSuspendResumeNotification
+		if unreg_fn is not None and handle and handle.value:
+			try:
+				unreg_fn(handle)
+			except Exception:
+				pass
+		self._params = None
+		self._cb_ref = None
+		self._on_suspend = None
+		self._on_resume = None
+
+	def __del__(self) -> None:
+		try:
+			self.close()
+		except Exception:
+			pass
 
 
 def _vcall(obj: ctypes.c_void_p, idx: int, restype, argtypes, *args):
@@ -449,6 +592,20 @@ class NetOkurVoiceSession:
 			else:
 				frag.pNext = None
 
+		cb_aborted = False
+
+		def _should_abort() -> bool:
+			nonlocal cb_aborted
+			if cb_aborted:
+				return True
+			try:
+				if is_cancelled():
+					return True
+			except Exception:
+				cb_aborted = True
+				return True
+			return False
+
 		def site_qi(this, riid, ppv):
 			if ppv:
 				ppv[0] = None
@@ -458,12 +615,16 @@ class NetOkurVoiceSession:
 			return 1
 
 		def site_add_events(this, evs, cnt):
-			if is_cancelled():
+			nonlocal cb_aborted
+			if _should_abort():
 				return 0
-			for idx in range(cnt):
-				ev = evs[idx]
-				if ev.eEventId == SPEI_TTS_BOOKMARK:
-					on_bookmark(int(ev.wParam))
+			try:
+				for idx in range(cnt):
+					ev = evs[idx]
+					if ev.eEventId == SPEI_TTS_BOOKMARK:
+						on_bookmark(int(ev.wParam))
+			except Exception:
+				cb_aborted = True
 			return 0
 
 		def site_get_interest(this, out):
@@ -471,15 +632,22 @@ class NetOkurVoiceSession:
 			return 0
 
 		def site_get_actions(this):
-			return SPVES_ABORT if is_cancelled() else SPVES_CONTINUE
+			return SPVES_ABORT if _should_abort() else SPVES_CONTINUE
 
 		def site_write(this, buf, cb, written):
-			if is_cancelled():
+			nonlocal cb_aborted
+			if _should_abort():
 				if written:
 					written[0] = 0
 				return 0
 			if cb > 0 and buf:
-				on_audio(ctypes.string_at(buf, cb))
+				try:
+					on_audio(ctypes.string_at(buf, cb))
+				except Exception:
+					cb_aborted = True
+					if written:
+						written[0] = 0
+					return 0
 			if written:
 				written[0] = cb
 			return 0

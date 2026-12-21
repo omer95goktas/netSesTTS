@@ -976,8 +976,121 @@ def test_engine_and_synthdriver():
 
         drv.pause(True)
         drv.pause(False)
+
+        # Test 1.0.5 Sleep / Wake & WavePlayer Auto-Recovery Protection
+        awake_t = engine.get_unbiased_awake_seconds()
+        assert awake_t is not None and awake_t > 0.0, f"QueryUnbiasedInterruptTime failed: {awake_t}"
+        pw_test = engine.PowerStateWatcher(on_suspend=lambda: None, on_resume=lambda: None)
+        assert pw_test.active is True
+        pw_test.close()
+        assert pw_test.active is False
+        pw_test.close()  # idempotent
+        assert drv._power_watcher is not None and drv._power_watcher.active is True
+
+        # 1) Suspend proactively closes .spd session and WavePlayer synchronously
+        pre_suspend_player = drv._player
+        assert pre_suspend_player is not None and not pre_suspend_player.closed
+        assert drv._worker._session is not None
+        drv._on_system_suspend()
+        assert drv._worker._session is None, "Voice session must be closed before entering sleep"
+        assert drv._player is None, "WavePlayer reference must be cleared before entering sleep"
+        assert pre_suspend_player.stopped is True and pre_suspend_player.closed is True
+
+        # Utterance queued right while entering sleep (<0.6s after suspend, before resume) skips reopening 1 GB .spd
+        # and still notifies synthDoneSpeaking so NVDA speech queue never stalls
+        done_events.clear()
+        pcm_count_before = len(fed_bytes)
+        drv.speak(["Uykuya geçerken atlanan konuşma."])
+        deadline = time.time() + 3.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.02)
+        assert len(done_events) == 1, "Entering-sleep utterance must still fire synthDoneSpeaking"
+        assert drv._worker._session is None and drv._player is None
+        assert len(fed_bytes) == pcm_count_before
+
+        # 2) Resume (including duplicate PBT_APMRESUMEAUTOMATIC + PBT_APMRESUMESUSPEND) cleanly reloads once
+        drv._on_system_resume()
+        time.sleep(0.01)
+        drv._on_system_resume()
+        done_events.clear()
+        pcm_sum_before = sum(fed_bytes)
+        drv.speak(["Uykudan uyandıktan sonra ses denemesi."])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1, "Wake utterance did not fire synthDoneSpeaking"
+        assert sum(fed_bytes) > pcm_sum_before + 5000
+        resumed_session = drv._worker._session
+        resumed_player = drv._player
+        assert resumed_session is not None
+        assert resumed_player is not None and resumed_player is not pre_suspend_player and not resumed_player.closed
+
+        # Second utterance immediately after wake reuses the freshly opened session/player (no duplicate reload)
+        done_events.clear()
+        drv.speak(["İkinci uyanma sonrası cümle."])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1
+        assert drv._worker._session is resumed_session and drv._player is resumed_player
+
+        # 3) Fallback wall-clock vs unbiased-interrupt-time sleep-jump detection (when OS power callbacks are missed)
+        drv._worker._last_wall -= 60.0
+        done_events.clear()
+        pcm_sum_before = sum(fed_bytes)
+        drv.speak(["Saat sıçraması sonrası otomatik yenileme."])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1, "Sleep-jump utterance did not fire synthDoneSpeaking"
+        assert sum(fed_bytes) > pcm_sum_before + 5000
+        assert resumed_player.closed is True
+        assert drv._player is not None and drv._player is not resumed_player and not drv._player.closed
+        assert drv._worker._session is not None and drv._worker._session is not resumed_session
+
+        # 4) Mid-utterance WavePlayer.feed failure does not crash, still fires synthDoneSpeaking, and recovers next speak
+        bad_player = drv._player
+        assert bad_player is not None
+
+        def _broken_feed(data, size=None, onDone=None):
+            raise OSError("WASAPI endpoint invalidated after sleep")
+
+        bad_player.feed = _broken_feed
+        done_events.clear()
+        drv.speak(["Bozuk ses çıkışı kurtarma testi. " * 10])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1, "synthDoneSpeaking must still fire on WavePlayer.feed error"
+        assert bad_player.closed is True, "Broken WavePlayer must be closed"
+
+        done_events.clear()
+        pcm_sum_before = sum(fed_bytes)
+        drv.speak(["Ses çıkışı otomatik olarak kurtarıldı."])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1, "Post-error recovery utterance must fire synthDoneSpeaking"
+        assert drv._player is not None and drv._player is not bad_player and not drv._player.closed
+        assert sum(fed_bytes) > pcm_sum_before + 5000
+
+        # 5) Output device switch recreates WavePlayer transparently
+        prev_dev_player = drv._player
+        config_mod.conf["audio"]["outputDevice"] = "usb_headset"
+        done_events.clear()
+        drv.speak(["Yeni ses aygıtı."])
+        deadline = time.time() + 10.0
+        while not done_events and time.time() < deadline:
+            time.sleep(0.05)
+        assert len(done_events) == 1
+        assert prev_dev_player.closed is True
+        assert drv._player is not None and drv._player is not prev_dev_player
+        config_mod.conf["audio"]["outputDevice"] = "default"
+        print("[PASS] 1.0.5 sleep/wake session release, sleep-jump detection, and WavePlayer auto-recovery verified")
+
         active_vid = drv._voice
         drv.terminate()
+        assert drv._power_watcher is None and drv._player is None
         print(
             f"[PASS] SynthDriver end-to-end test passed! voices={list(voices.keys())} pcm={total_pcm:,} B indexes={got_ids}"
         )

@@ -7,7 +7,7 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Author:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Version:</strong> 1.0.4<br>
+<strong>Version:</strong> 1.0.5<br>
 <strong>Compatible NVDA Versions:</strong> 2024.1 – 2026.3+ (32-bit and 64-bit)</p>
 
 <h2>Overview</h2>
@@ -52,6 +52,10 @@
 </ul>
 
 <h2>Changes</h2>
+<h3>Version 1.0.5</h3>
+<ul>
+<li><strong>Sleep/wake crash and audio-device recovery protection:</strong> Added Windows power-state tracking (covering Modern Standby, classic S3 sleep, and Hibernate) and resilient audio output recovery. When entering sleep, active speech is cancelled and both the mapped <code>.spd</code> voice session and <code>WavePlayer</code> audio output are cleanly closed beforehand (and active Document Reader playback stops safely while saving its paragraph bookmark). On wake&mdash;or whenever an unbiased-interrupt-time sleep jump is detected&mdash;both the voice session and audio output reopen cleanly with short spin-up retries, mid-utterance audio endpoint errors recover automatically on the next utterance, and <code>synthDoneSpeaking</code> is always delivered so NVDA neither crashes nor stalls after waking.</li>
+</ul>
 <h3>Version 1.0.4</h3>
 <ul>
 <li><strong>Improved Gül (16 kHz) <code>kip</code> acoustic fix:</strong> Replaced the previous Gül (16 kHz) <code>kipini</code> &rarr; <code>ki pini</code> rule with a cleaner doubled-initial-<code>k</code> rule (<code>kip</code> &rarr; <code>kkip</code>) covering <code>kip</code> and its Turkish inflections (<code>kip</code>, <code>kipe</code>, <code>kipi</code>, <code>kipin</code>, <code>kipine</code>, <code>kipini</code>, <code>kipinde</code>, <code>kipinden</code>, <code>kipimiz</code>, <code>kipiniz</code>, <code>kipidir</code>, <code>kipler</code>, <code>kipleri</code>, <code>kipte</code>, <code>kipten</code>, <code>kiple</code>, <code>kipli</code>, <code>kipsiz</code>, <code>kipmiş</code>) across all modes including <strong>Read strictly literally</strong> (visible and disableable as <code>kip</code> in Pronunciation Dictionary Manager). Eliminates both the initial <code>g</code> sound and stretched <code>i</code> without inserting a pause, while leaving other voices and unrelated words (<code>ekip</code>, <code>takip</code>, <code>rakip</code>, <code>kıpır</code>, <code>Kipa</code>, <code>kiprik</code>) untouched.</li>
