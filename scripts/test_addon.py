@@ -896,11 +896,20 @@ def test_engine_and_synthdriver():
             "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i Ali'ye İstanbul'a Van'dan TBMM'nin 2026'da Ankara'dakilerin 'elma' Ahmet-Mehmet'i",
             "gul16k",
         ) == "Ankara'da Türkiye'nin Ahmet'i Mehmet'i Ömer'i Ali'ye İstanbul'a Van'dan te be me me'nin 2026'da Ankara'dakilerin 'elma' Ahmet Mehmet'i"
-        # Hyphen/dash separation strictly between letters in raw literal mode (digits/standalone untouched)
+        # Hyphen/dash and version/date/range literal reading in raw literal mode (negative numbers, 1.000, mixed tokens untouched)
         assert pronunciation.apply_for_engine(
             "e-posta e-devlet b-planı a-b-c hoca-m book-s Ankara-İstanbul ser-tâ-be-kadem ev–de ev—de a--b pe-de-fe A'dan-Z'ye 10-20 -5 16-bit UTF-8 -elma elma-",
             "gul16k",
-        ) == "e posta e devlet b planı a b c hoca m book s Ankara İstanbul ser tâ be kadem ev de ev de a b p'e de fe A dan Z\u200bye 10-20 -5 16-bit UTF-8 -elma elma-"
+        ) == "e posta e devlet b planı a b c hoca m book s Ankara İstanbul ser tâ be kadem ev de ev de a b p'e de fe A dan Z\u200bye 10, 20 -5 16-bit UTF-8 -elma elma-"
+        assert pronunciation.apply_for_engine(
+            "2.3.10 v2.3.10 2.3.10'a 2.3.10. 02.03.10 29.12.2026 2/3/10 29/12/2026 2.10 2.10'a 3.14 saat 14.30 1.000 3,14 355-654 355 - 654 355–654 20-3 2026-12-29",
+            "gul16k",
+        ) == (
+            "2 nokta 3 nokta 10 v2 nokta 3 nokta 10 2 nokta 3 nokta 10'a 2 nokta 3 nokta 10. "
+            "02 nokta 03 nokta 10 29 nokta 12 nokta 2026 2, 3, 10 29, 12, 2026 "
+            "2 nokta 10 2 nokta 10'a 3 nokta 14 saat 14 nokta 30 1.000 3,14 "
+            "355, 654 355, 654 355, 654 20, 3 2026, 12, 29"
+        )
         # Circumflex Turkish vowels announced in char mode & standalone (even in raw literal mode), words untouched
         assert pronunciation.split_char_mode("â", "gul16k") == [(False, "düzeltme işaretli a")]
         assert pronunciation.split_char_mode("Î", "gul16k") == [(False, "düzeltme işaretli i")]
@@ -945,15 +954,15 @@ def test_engine_and_synthdriver():
         pronunciation.invalidate_cache()
         assert pronunciation.split_for_engine("facebook", "gul16k") == ["facebo", "ok"]
         assert pronunciation.apply_pronunciation("NVDA ocr w q x", "gul16k") == "ne ve de a o ce re dabılyu kyu iks"
-        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de", "gul16k") == (
-            "Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de"
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de 2.3.10 355-654", "gul16k") == (
+            "Hoca'm lugati't-türk book's N'olur Kur'an e-posta ev-de 2.3.10 355-654"
         )
         liveDictionary.set_dict_enabled(True)
         pronunciation.invalidate_cache()
-        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo', no apostrophe/hyphen split)
+        # Default mode (dict ON) keeps natural flow (no fragment split on 'oo', no apostrophe/hyphen/date override)
         assert pronunciation.split_for_engine("kooperatif", "gul16k") == ["kooperatif"]
-        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul", "gul16k") == (
-            "Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul"
+        assert pronunciation.apply_for_engine("Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul 29.12.2026 10-20", "gul16k") == (
+            "Hoca'm lugati't-türk Kur'an ev-de Ankara-İstanbul 29.12.2026 10-20"
         )
         # Missing installed-voice dictionary triggers should_auto_update() even within 24 hours
         liveDictionary.set_last_check_timestamp(time.time())

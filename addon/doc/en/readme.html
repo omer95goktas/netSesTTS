@@ -7,7 +7,7 @@
 <body>
 <h1>Net Ses TTS</h1>
 <p><strong>Author:</strong> Ömer Göktaş &lt;mail@omergoktas.net&gt;<br>
-<strong>Version:</strong> 1.0.5<br>
+<strong>Version:</strong> 1.0.6<br>
 <strong>Compatible NVDA Versions:</strong> 2024.1 – 2026.3+ (32-bit and 64-bit)</p>
 
 <h2>Overview</h2>
@@ -52,6 +52,10 @@
 </ul>
 
 <h2>Changes</h2>
+<h3>Version 1.0.6</h3>
+<ul>
+<li><strong>Literal version, date, and hyphenated number reading in raw literal mode:</strong> Strictly when <strong>Read strictly literally</strong> is enabled (normal mode untouched), prevented the engine's hardcoded Turkish date, dot-time, and number-range generalizations from rewriting numbers: dotted and slashed numbers such as <code>2.3.10</code>, <code>v2.3.10</code>, <code>29.12.2026</code>, <code>2/3/10</code>, <code>2.10</code>, and <code>3.14</code> are now spoken strictly as digits instead of month names (&ldquo;2 Mart 10&rdquo;) or clock times dropping &ldquo;nokta&rdquo;, and hyphens/dashes between numbers (<code>355-654</code>, <code>10-20</code>, <code>20-3</code>, <code>2026-12-29</code>) no longer insert &ldquo;ile&rdquo; (&ldquo;355 ile 654&rdquo;) or month names while keeping adjacent numbers clearly separated (negative numbers like <code>-5</code>, thousand separators like <code>1.000</code>, and mixed tokens like <code>16-bit</code> and <code>UTF-8</code> remain intact).</li>
+</ul>
 <h3>Version 1.0.5</h3>
 <ul>
 <li><strong>Sleep/wake crash and audio-device recovery protection:</strong> Added Windows power-state tracking (covering Modern Standby, classic S3 sleep, and Hibernate) and resilient audio output recovery. When entering sleep, active speech is cancelled and both the mapped <code>.spd</code> voice session and <code>WavePlayer</code> audio output are cleanly closed beforehand (and active Document Reader playback stops safely while saving its paragraph bookmark). On wake&mdash;or whenever an unbiased-interrupt-time sleep jump is detected&mdash;both the voice session and audio output reopen cleanly with short spin-up retries, mid-utterance audio endpoint errors recover automatically on the next utterance, and <code>synthDoneSpeaking</code> is always delivered so NVDA neither crashes nor stalls after waking.</li>

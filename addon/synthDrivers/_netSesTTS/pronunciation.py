@@ -96,6 +96,18 @@ _ENGINE_UNIT_NEUTRALIZE_RE = re.compile(
 	r"(?<![^\W\d_])(\d+(?:[.,]\d+)*)\s*(km/sa|km/h|m/s|kwh|mhz|ghz|khz|m²|m³|m2|m3|km|cm|mm|kg|mg|ml|kw|hz|gb|mb|kb|tb|sn|dk|tl|try|w|g|l|m)(?![^\W_])",
 	re.IGNORECASE | re.UNICODE,
 )
+# Strictly in raw literal mode: prevent NetOkurTts.dll's hardcoded date, dot-clock-time, and
+# number-range rules from turning version/dotted numbers like "2.3.10" into "2 mart 10",
+# "2.10" / "3.14" into "2 10" / "3 14" (swallowing "nokta"), or "355-654" / "2026-12-29"
+# into "355 ile 654" / "29 aralık 2026".
+_ENGINE_RAW_DATE_RE = re.compile(
+	r"(?<![\d.,/])(\d{1,2})([./])(\d{1,2})([./])(\d{4}|\d{2})(?!\d|[.,]\d)"
+)
+_ENGINE_RAW_DOT_TIME_RE = re.compile(
+	r"(?<![^\W_]|[\d.])([01]?\d|2[0-3])\.([0-5]\d)(?!\d|\.\d)",
+	re.UNICODE,
+)
+_ENGINE_RAW_DIGIT_HYPHEN_RE = re.compile(r"(?<=\d)(?:[-–—]+|[ \t]+[-–—]+[ \t]+)(?=\d)")
 _ENGINE_RAW_ABBREV_MAP: Dict[str, str] = {
 	"ltd. şti.": "le te de ş'ti",
 	"prof. dr.": "p'rof de re",
@@ -189,9 +201,11 @@ _DOUBLE_O_BOUNDARY_RE = re.compile(r"(?<=[oO])(?=[oO])")
 # Strictly in raw literal mode: hyphen and apostrophe separation helpers.
 # Hyphens/dashes (-, –, —) strictly between two letters are converted to a space first because
 # NetOkurTts.dll strips them silently and glues adjacent words ("ev-de" == "evde",
-# "e-posta" == "eposta", "Ankara-İstanbul" == "Ankaraİstanbul"). Digit ranges ("10-20"),
-# negative numbers ("-5"), standalone dashes ("-Kur'an", "Kur'an-"), and mixed tokens ("UTF-8")
-# remain untouched.
+# "e-posta" == "eposta", "Ankara-İstanbul" == "Ankaraİstanbul"). Hyphens/dashes between two
+# numbers ("355-654", "10-20", "20-3", "2026-12-29") are converted to ", " so NetOkurTts.dll
+# neither inserts "ile" ("355 ile 654") nor expands ISO dates, while keeping adjacent numbers
+# like "20-3" acoustically distinct from "23". Negative numbers ("-5"), standalone dashes
+# ("-Kur'an", "Kur'an-"), and mixed tokens ("16-bit", "UTF-8") remain untouched.
 # Apostrophes:
 # 1. Single consonant after an apostrophe (following vowel OR consonant): "Hoca'm" -> "Hoca m",
 #    "lugati't-türk" -> "lugati t türk", "book's" -> "book s", "don't" -> "don t".
@@ -839,6 +853,12 @@ class PronunciationProcessor:
 				out = _normalize_raw_apostrophes(out)
 			if any("0" <= ch <= "9" for ch in out):
 				out = _ENGINE_UNIT_NEUTRALIZE_RE.sub(lambda m: f"{m.group(1)} \u200b{m.group(2)}", out)
+				if "." in out or "/" in out:
+					out = _ENGINE_RAW_DATE_RE.sub(_replace_raw_date, out)
+				if "." in out:
+					out = _ENGINE_RAW_DOT_TIME_RE.sub(r"\1 nokta \2", out)
+				if "-" in out or "–" in out or "—" in out:
+					out = _ENGINE_RAW_DIGIT_HYPHEN_RE.sub(", ", out)
 			out = _sub_with_trans(_ENGINE_RAW_ABBREV_RE, _TR_LOWER_I_TRANS, out, _replace_raw_abbrev)
 			out = _sub_with_trans(
 				_ENGINE_DAY_LOWER_RE,
@@ -870,6 +890,13 @@ def _sub_with_trans(pattern: re.Pattern[str], trans: dict, text: str, repl) -> s
 	if pos < len(text):
 		parts.append(text[pos:])
 	return "".join(parts)
+
+
+def _replace_raw_date(match: re.Match) -> str:
+	d1, s1, d2, s2, d3 = match.group(1), match.group(2), match.group(3), match.group(4), match.group(5)
+	sep1 = " nokta " if s1 == "." else ", "
+	sep2 = " nokta " if s2 == "." else ", "
+	return f"{d1}{sep1}{d2}{sep2}{d3}"
 
 
 def _replace_raw_abbrev(match: re.Match, raw_span: str, start: int, end: int, full_text: str) -> str:

@@ -20,7 +20,7 @@ Includes a built-in Document Reader & WAV/MP3 Audio Converter and an independent
 Distributed free of charge for non-commercial accessibility use with Sestek voice permission (see SESTEK_LICENSE_NOTICE.md)."""
 	),
 	# version
-	"addon_version": "1.0.5",
+	"addon_version": "1.0.6",
 	# Author(s)
 	"addon_author": "Ömer Göktaş <mail@omergoktas.net>",
 	# URL for the add-on documentation support
@@ -39,10 +39,10 @@ Distributed free of charge for non-commercial accessibility use with Sestek voic
 	"addon_license": "GPL v2",
 	# URL for the license document the ad-on is licensed under
 	"addon_licenseURL": "https://github.com/omer95goktas/netSesTTS/blob/main/SESTEK_LICENSE_NOTICE.md",
-	# Changelog for version 1.0.5
+	# Changelog for version 1.0.6
 	"addon_changelog": _(
-		"""Changes in 1.0.5:
-- Added Windows sleep/wake (Modern Standby, S3 sleep, and Hibernate) and audio-device recovery protection: when the computer enters sleep, active speech is cancelled and both the mapped .spd voice session and WavePlayer audio output are cleanly released beforehand (and Document Reader playback is safely stopped with its paragraph bookmark saved); upon waking (or whenever an unbiased-interrupt-time sleep jump is detected), the voice session and audio output are reopened cleanly with short spin-up retries, mid-utterance audio endpoint errors recover automatically on the next utterance, and synthDoneSpeaking is always delivered so NVDA neither crashes nor stalls after waking."""
+		"""Changes in 1.0.6:
+- Prevented the synthesis engine's hardcoded Turkish date, dot-time, and number-range generalizations from rewriting numbers when "Read strictly literally" is enabled (normal mode untouched): dotted and slashed version/date numbers such as "2.3.10", "v2.3.10", "29.12.2026", "2/3/10", "2.10", and "3.14" are now spoken strictly as digits instead of month names ("2 Mart 10") or clock times dropping "nokta", and hyphens/dashes between numbers ("355-654", "10-20", "20-3", "2026-12-29") no longer insert "ile" ("355 ile 654") or month names while keeping adjacent numbers clearly separated and leaving negative numbers ("-5"), thousand separators ("1.000"), and mixed tokens ("16-bit", "UTF-8") intact."""
 	),
 	# Turkish summary/description/changelog for locale/tr/manifest.ini
 	"addon_summary_tr": "Net Ses TTS",
@@ -54,7 +54,7 @@ Distributed free of charge for non-commercial accessibility use with Sestek voic
 		"Görme engelli kullanıcılar için ücretsiz ve ticari olmayan erişilebilirlik kullanımı amacıyla sunulmaktadır (bkz. SESTEK_LICENSE_NOTICE.md)."
 	),
 	"addon_changelog_tr": (
-		"Sürüm 1.0.5 ile yaptığım yenilik ve düzeltmeler:\n"
-		"- Bilgisayar uykuya geçip uyandığında (Modern Standby, klasik S3 uyku ve Hazırda Beklet) oluşabilen NVDA çökmesini ve ses kopmasını önleyen uyku/uyanma korumasını ekledim. Sistem uykuya geçerken devam eden konuşmayı iptal edip açık .spd ses oturumu ile ses çıkışı bağlantısını uykudan önce temizce kapattım (Belge Okuyucu okuma yapıyorsa kaldığı paragraf yer imini kaydederek güvenli biçimde durdurur); uyanışta ise disk veya ses aygıtı geç hazır olsa bile ses oturumu ve ses çıkışının kısa yeniden denemeyle sıfırdan temiz açılmasını, konuşma sırasında kopan ses aygıtının bir sonraki okumada otomatik toparlanmasını ve konuşma kuyruğunun kilitlenmemesini sağladım."
+		"Sürüm 1.0.6 ile yaptığım yenilik ve düzeltmeler:\n"
+		"- Yalnızca Tam ham okuma modunda (normal mod etkilenmez), motorun yerleşik tarih, noktalı saat ve sayı aralığı genellemelerinin sayıları değiştirmesini engelledim: 2.3.10, v2.3.10, 29.12.2026 ve 2/3/10 gibi ifadelerin ay adıyla (\"2 Mart 10\") okunmasını ve 2.10, 3.14 gibi noktalı sayıların saat sanılarak aradaki \"nokta\" ifadesinin yutulmasını önleyip doğrudan rakam olarak okunmasını sağladım; ayrıca 355-654, 10-20, 20-3 ve 2026-12-29 gibi sayılar arasındaki tire işaretinin \"ile\" (\"355 ile 654\") veya ay adı şeklinde okunmasını kaldırıp sayıların birbirine karışmadan ayrı okunmasını sağladım (-5 gibi eksi sayılar, 1.000 gibi binlik ayırıcılar ve 16-bit, UTF-8 gibi karma ifadeler korunur)."
 	),
 }
